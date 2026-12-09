@@ -20,7 +20,11 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-
+      - name: Reparar imports Material UI
+        run: |
+          flutter pub add material_ui
+          dart fix --apply --code=migrate_design_widgets
+    flutter pub get
       - name: Verificar Flutter
         run: flutter --version
 
