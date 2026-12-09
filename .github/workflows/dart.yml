@@ -45,7 +45,7 @@ jobs:
           flutter doctor -v
 
               # 5. Generar archivos nativos de Android
-      - name: Generar plaindependientid
+      - name: Generar plataforma Android
         run: |
           rm -rf android
           flutter create --platforms=android --project-name=gacs .
