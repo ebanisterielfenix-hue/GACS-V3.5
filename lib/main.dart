@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 // Pantallas principales
-import 'screens/home_screen.dart';
+import 'screens/home_screens.dart';
 import 'modules/modules_screen.dart';
 
 // Especialidades
@@ -33,7 +33,7 @@ class GACSApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF101010),
       ),
 
-      home: const HomeScreen(),
+      home: const SplashSCreen(),
 
       routes: {
         '/modules': (context) => const ModulesScreen(),
