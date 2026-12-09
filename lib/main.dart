@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'screens/splash_screen.dart';
 
 // Pantallas principales
-import 'screens/home_screens.dart';
-import 'modules/modules_screen.dart';
+import 'screens/splash_screen.dart';
+import 'screens/home_screen.dart';
 
 // Especialidades
 import 'architecture/architecture_screen.dart';
