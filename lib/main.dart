@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'screens/splash_screen.dart';
 
 // Pantallas principales
 import 'screens/home_screens.dart';
