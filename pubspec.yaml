@@ -11,17 +11,14 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  model_viewer_plus: ^1.7.2
 
 dev_dependencies:
-
   flutter_test:
     sdk: flutter
-    cupertino_icons: ^1.0.8
-    
   flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
-  
   assets:
     - assets/imagen/gacs_loco.png
