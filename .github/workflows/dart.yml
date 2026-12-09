@@ -44,11 +44,13 @@ jobs:
           dart --version
           flutter doctor -v
 
-      # 5. Instalar dependencias originales
-      - name: Instalar dependencias
-        run: flutter pub get
-
-      # 6. Instalar Material UI independiente
+              # 5. Generar archivos nativos de Android
+      - name: Generar plaindependientid
+        run: |
+          rm -rf android
+          flutter create --platforms=android --project-name=gacs .
+          
+     # 6. Instalar Material UI independiente
       - name: Instalar Material UI
         run: flutter pub add material_ui
 
