@@ -1,6 +1,16 @@
 
 import 'package:flutter/material.dart';
 
+// Pantallas principales
+import 'screens/home_screen.dart';
+import 'modules/modules_screen.dart';
+
+// Especialidades
+import 'architecture/architecture_screen.dart';
+import 'engineering/engineering_screen.dart';
+import 'design3d/design3d_screen.dart';
+import 'multimedia/multimedia_screen.dart';
+
 void main() {
   runApp(const GACSApp());
 }
@@ -20,27 +30,18 @@ class GACSApp extends StatelessWidget {
           seedColor: Colors.amber,
           brightness: Brightness.dark,
         ),
+        scaffoldBackgroundColor: const Color(0xFF101010),
       ),
-      home: const GACSHOME(),
-    );
-  }
-}
 
-class GACSHOME extends StatelessWidget {
-  const GACSHOME({super.key});
+      home: const HomeScreen(),
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('GACS 3.5'),
-      ),
-      body: const Center(
-        child: Text(
-          'GLOBAL ARCHITECTURE & CONSTRUCTION SYSTEM',
-          textAlign: TextAlign.center,
-        ),
-      ),
+      routes: {
+        '/modules': (context) => const ModulesScreen(),
+        '/architecture': (context) => const ArchitectureScreen(),
+        '/engineering': (context) => const EngineeringScreen(),
+        '/design3d': (context) => const Design3DScreen(),
+        '/multimedia': (context) => const MultimediaScreen(),
+      },
     );
   }
 }
