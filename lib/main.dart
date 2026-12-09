@@ -1,19 +1,18 @@
 
 import 'package:flutter/material.dart';
-import 'screens/splash_screen.dart';
 
-// Pantallas principales
 import 'screens/splash_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/modules_screen.dart';
 
-// Especialidades
 import 'architecture/architecture_screen.dart';
 import 'engineering/engineering_screen.dart';
 import 'design3d/design3d_screen.dart';
 import 'multimedia/multimedia_screen.dart';
 
 void main() {
-  runApp(const GACSApp());v
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const GACSApp());
 }
 
 class GACSApp extends StatelessWidget {
@@ -33,10 +32,9 @@ class GACSApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFF101010),
       ),
-
-      home: const SplashSCreen(),
-
+      home: const SplashScreen(),
       routes: {
+        '/home': (context) => const HomeScreen(),
         '/modules': (context) => const ModulesScreen(),
         '/architecture': (context) => const ArchitectureScreen(),
         '/engineering': (context) => const EngineeringScreen(),
