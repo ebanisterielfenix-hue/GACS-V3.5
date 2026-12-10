@@ -1,4 +1,4 @@
-flutter analyze --no-falta-infos
+flutter analyze 
 name: GACS 3.5 - Android Build
 
 on:
