@@ -32,3 +32,37 @@ jobs:
 
       - name: Ejecutar pruebas
         run: flutter test
+
+name: GACS V3.5 - Flutter Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verificar Flutter
+        run: flutter --version
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Analizar proyecto
+        run: flutter analyze
+
+      - name: Ejecutar pruebas
+        run: flutter test
