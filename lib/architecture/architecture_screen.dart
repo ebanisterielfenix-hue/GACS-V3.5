@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material_ui/material_ui.dart';
 
 class ArchitectureScreen extends StatelessWidget {
   const ArchitectureScreen({super.key});
