@@ -33,7 +33,7 @@ jobs:
       - name: Ejecutar pruebas
         run: flutter test
 
-name: GACS V3.5 - Flutter Build
+
 
 on:
   push:
