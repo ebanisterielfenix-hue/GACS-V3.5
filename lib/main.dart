@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart;
 
 import 'modules/modules_screen.dart';
 import 'screens/home_screen.dart';
