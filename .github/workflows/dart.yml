@@ -32,3 +32,12 @@ jobs:
 
       - name: Ejecutar pruebas
         run: flutter test
+
+      - name: Compilar APK Android
+        run: flutter build apk --release
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GACS-3.5-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
