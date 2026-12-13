@@ -15,12 +15,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
   final quantityController = TextEditingController();
   final priceController = TextEditingController();
 
-  double get total {
-    return items.fold(
-      0,
-      (sum, item) => sum + item['subtotal'],
-    );
-  }
+  double get total { return items.fold<double>(0.0, (sum,item) => sum + (item['subtotal'] as double), );}
 
   void addItem() {
     final description = descriptionController.text.trim();
