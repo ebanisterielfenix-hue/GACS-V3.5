@@ -17,7 +17,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             children: [
               Image.asset(
-                'assets/imagen/gacs_logo.jpg',
+                'assets/imagen/file_000000001e2481f5be59c523ea8fd147.webp',
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
