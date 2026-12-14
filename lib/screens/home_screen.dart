@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-
+import ',./modules/cad/cad_module.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -51,7 +51,8 @@ class HomeScreen extends StatelessWidget {
               _module(Icons.movie_creation, 'Edición Multimedia'),
               _module(Icons.folder_special, 'Proyectos'),
               _module(Icons.view_in_ar, 'Modelado 3D'),
-            ],
+              _module(lcons.architecture, 'Diseño CAD 2D+3D'),
+            ], 
           ),
         ),
       ),
