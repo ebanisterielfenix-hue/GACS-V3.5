@@ -51,7 +51,7 @@ class HomeScreen extends StatelessWidget {
               _module(Icons.movie_creation, 'Edición Multimedia'),
               _module(Icons.folder_special, 'Proyectos'),
               _module(Icons.view_in_ar, 'Modelado 3D'),
-              _module(lcons.design_services, 'Diseno CAD 2D+3D'),
+              _module(Icons.design_services, 'Diseno CAD 2D
             ], 
           ),
         ),
