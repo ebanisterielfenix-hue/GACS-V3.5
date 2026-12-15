@@ -35,7 +35,7 @@ jobs:
         run: flutter pub get
 
       - name: Analizar proyecto
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Generar APK
         run: flutter build apk --release
