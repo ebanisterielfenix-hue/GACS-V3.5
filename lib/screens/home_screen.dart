@@ -1,5 +1,5 @@
 
-import '../modules/multimedia/multimedia_module.dart';
+import 'package:flutter/material.dart';
 import '../modules/multimedia/multimedia_module.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
