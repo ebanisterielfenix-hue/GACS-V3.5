@@ -30,7 +30,8 @@ jobs:
 
       - name: Verificar Flutter
         run: flutter --version
-
+      - name: Crear archivos Android
+        run: flutter create --platforms=android .
       - name: Instalar dependencias
         run: flutter pub get
 
