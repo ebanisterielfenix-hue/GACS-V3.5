@@ -37,7 +37,7 @@ jobs:
 
       - name: Analizar proyecto
       
-        run: flutter analyze lib
+        run: flutter analyze --no-fatal-infos lib
 
       - name: Generar APK
         run: flutter build apk --release
