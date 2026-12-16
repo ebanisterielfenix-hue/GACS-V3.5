@@ -850,7 +850,7 @@ class ScenePainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 150);
 
-      final anchor = p[4] + const Offset(0, -text.height - 5);
+      final anchor = p[4] + Offset(0, -text.height - 5);
       text.paint(canvas, anchor);
     }
   }
