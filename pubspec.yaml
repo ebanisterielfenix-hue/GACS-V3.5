@@ -1,31 +1,178 @@
-name: gacs_v35
-description: Global Architecture & Construction System
-publish_to: 'none'
 
-version: 3.5.0+1
+name: GACS V3.5 - Android APK
 
-environment:
-  sdk: '>=3.3.0 <4.0.0'
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
+permissions:
+  contents: write
 
-dependencies:
-  flutter:
-    sdk: flutter
-  cupertino_icons: ^1.0.8
- 
-  image_picker: ^1.1.2
-  file_picker: ^8.1.7
-  share_plus: ^10.1.4
+jobs:
+  build:
+    name: Compilar GACS V3.5
+    runs-on: ubuntu-latest
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^5.0.0
+    steps:
 
-flutter:
-  uses-material-design: true
+      # 1. Descargar el repositorio
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
-  assets:
-    - assets/imagen/
-    - assets/iconos/
-    - assets/modelos3d/
+      # 2. Instalar Java 17
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 3. Instalar Flutter
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 4. Localizar Android SDK
+      - name: Localizar Android SDK
+        shell: bash
+        run: |
+          set -e
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "ERROR: No existe Android SDK en $SDK_ROOT"
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          echo "Android SDK encontrado: $SDK_ROOT"
+
+      # 5. Instalar Android SDK 36
+      - name: Preparar Android SDK 36
+        shell: bash
+        run: |
+          set -e
+
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" \
+            -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: No se encontró sdkmanager"
+            find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null || true
+            exit 1
+          fi
+
+          echo "SDK Manager: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
+
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "platform-tools"
+
+      # 6. Verificar Flutter y Android
+      - name: Verificar herramientas
+        run: |
+          flutter --version
+          java -version
+          adb version
+
+      # 7. Generar estructura nativa Android
+      - name: Crear estructura Android
+        shell: bash
+        run: |
+          set -e
+
+          if [ ! -f android/app/build.gradle.kts ] && \
+             [ ! -f android/app/build.gradle ]; then
+            echo "Generando estructura Android de Flutter..."
+            rm -rf android
+            flutter create --platforms=android --org com.gacs .
+          else
+            echo "Estructura Android existente detectada."
+          fi
+
+      # 8. Configurar SDK 36
+      - name: Configurar Gradle Android
+        shell: bash
+        run: |
+          set -e
+
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i \
+              's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' \
+              android/app/build.gradle.kts
+
+          elif [ -f android/app/build.gradle ]; then
+            sed -i \
+              's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' \
+              android/app/build.gradle
+
+          else
+            echo "ERROR: No se encontró el archivo Gradle de Android."
+            exit 1
+          fi
+
+          echo "Configuración Android SDK 36 aplicada."
+
+      # 9. Guardar Android permanentemente en GitHub
+      - name: Guardar Android en GitHub
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -e
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add android/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Crear estructura Android GACS V3.5"
+            git push origin HEAD:main
+          else
+            echo "Android ya está actualizado."
+          fi
+
+      # 10. Instalar dependencias
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      # 11. Verificar estructura Android
+      - name: Verificar archivos Android
+        run: |
+          test -f android/app/src/main/AndroidManifest.xml
+          test -f android/gradlew
+          echo "Estructura Android verificada."
+
+      # 12. Analizar código Dart
+      - name: Analizar proyecto
+        run: flutter analyze --no-fatal-infos lib
+
+      # 13. Compilar APK
+      - name: Generar APK
+        run: flutter build apk --release
+
+      # 14. Guardar APK
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GACS-V3.5-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
