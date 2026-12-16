@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -19,29 +19,78 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Descargar proyecto
       - name: Descargar proyecto
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
+      # 2. Instalar Flutter
       - name: Instalar Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
+      # 3. Preparar Android SDK 36
+      - name: Preparar Android SDK 36
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar componentes Android
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      # 4. Verificar Flutter
       - name: Verificar Flutter
         run: flutter --version
+
+      # 5. Crear archivos nativos Android
       - name: Crear archivos Android
-        run: flutter create --platforms=android .
+        run: |
+          rm -f android/README.md
+          flutter create --platforms=android .
+
+      # 6. Configurar SDK 36 en Gradle
+      - name: Configurar compileSdk 36
+        shell: bash
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
+          else
+            echo "No se encontró el archivo Gradle de Android"
+            exit 1
+          fi
+
+      # 7. Guardar Android permanentemente en GitHub
+      - name: Guardar carpeta Android en GitHub
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/
+          if ! git diff --cached --quiet; then
+            git commit -m "Crear estructura Android GACS V3.5"
+            git push origin HEAD:main
+          else
+            echo "Android ya está actualizado"
+          fi
+
+      # 8. Instalar dependencias
       - name: Instalar dependencias
         run: flutter pub get
 
+      # 9. Analizar proyecto
       - name: Analizar proyecto
-      
         run: flutter analyze --no-fatal-infos lib
 
+      # 10. Generar APK
       - name: Generar APK
         run: flutter build apk --release
 
+      # 11. Guardar APK
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
