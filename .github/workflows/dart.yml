@@ -165,8 +165,28 @@ jobs:
       - name: Analizar proyecto
         run: flutter analyze --no-fatal-infos lib
 
-      # 13. Compilar APK
-      - name: Generar APK
+      
+      - name: Diagnosticar y generar APK
+        shell: bash
+        run: |
+          echo "===== UBICACION ====="
+          pwd
+
+          echo "===== CONFIGURACION ANDROID ====="
+          grep -nE 'compileSdk|minSdk|targetSdk' android/app/build.gradle* || true
+
+          echo "===== VERSIONES ====="
+          flutter --version
+          java -version
+
+          echo "===== DIAGNOSTICO GRADLE ====="
+          cd android
+          ./gradlew :file_picker:checkReleaseAarMetadata --stacktrace --info
+          cd ..
+
+          echo "===== COMPILACION APK ====="
+          flutter build apk --release --verbose
+
         run: flutter build apk --release
 
       # 14. Guardar APK
