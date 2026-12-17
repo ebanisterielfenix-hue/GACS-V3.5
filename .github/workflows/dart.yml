@@ -2,13 +2,10 @@
 name: Compilar GACS V3.5
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar codigo
+      - name: Descargar repositorio
         uses: actions/checkout@v4
 
       - name: Instalar Java 17
@@ -29,14 +26,24 @@ jobs:
           java-version: '17'
 
       - name: Instalar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Instalar Android API 36
+        shell: bash
         run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-36"
-          sdkmanager "build-tools;36.0.0"
-          yes | sdkmanager --licenses
+          set -e
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+
+          if [ ! -f "$SDKMANAGER" ]; then
+            echo "ERROR: No se encuentra sdkmanager"
+            find "$ANDROID_HOME/cmdline-tools" -name sdkmanager
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
 
       - name: Instalar Flutter estable
         uses: subosito/flutter-action@v2
@@ -44,7 +51,7 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Diagnostico del entorno
+      - name: Diagnóstico del entorno
         run: |
           flutter --version
           java -version
@@ -53,14 +60,16 @@ jobs:
       - name: Descargar dependencias
         run: flutter pub get
 
-      - name: Verificar proyecto
-        run: flutter analyze
-        continue-on-error: true
+      - name: Verificar proyecto Android
+        run: |
+          test -f android/app/build.gradle.kts
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x android/gradlew
 
-      - name: Generar APK Release
-        run: flutter build apk --release
+      - name: Compilar APK
+        run: flutter build apk --release --verbose
 
-      - name: Publicar APK
+      - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: GACS-V3.5-APK
