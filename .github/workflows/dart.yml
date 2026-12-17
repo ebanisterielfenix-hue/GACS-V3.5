@@ -1,5 +1,5 @@
 
-name: Compilar GACS V3.5
+name: GACS V3.5 - Android APK
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Diagnosticar y generar APK
+    name: Instalar y compilar GACS V3.5
     runs-on: ubuntu-latest
 
     steps:
@@ -21,86 +21,108 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      # 2. Instalar Java 17
-      - name: Instalar Java 17
+      # 2. Instalar Java
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Instalar Android SDK y aceptar licencias
-      - name: Instalar Android SDK y licencias
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
-      # 4. Instalar componentes Android
-      - name: Configurar Android API 36
+      # 3. Localizar Android SDK
+      - name: Detectar Android SDK
+        shell: bash
         run: |
-          sdkmanager --install \
+          set -e
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME"
+
+      # 4. Corregir sdkmanager y aceptar licencias
+      - name: Configurar SDK y licencias
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | head -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager no encontrado"
+            exit 1
+          fi
+
+          echo "SDKMANAGER: $SDKMANAGER"
+
+          "$SDKMANAGER" --version
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            --licenses < <(yes)
+
+          echo "Licencias Android procesadas"
+
+      # 5. Instalar Android API 36
+      - name: Instalar componentes Android
+        shell: bash
+        run: |
+          set -e
+
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | head -n 1)
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0"
 
-      # 5. Instalar Flutter
-      - name: Instalar Flutter estable
+      # 6. Instalar Flutter estable
+      - name: Instalar Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      # 6. Diagnosticar herramientas
-      - name: Diagnóstico del entorno
+      # 7. Diagnosticar herramientas
+      - name: Diagnóstico
         run: |
-          echo "===== JAVA ====="
           java -version
-
-          echo "===== FLUTTER ====="
           flutter --version
-
-          echo "===== ANDROID ====="
           flutter doctor -v
 
-      # 7. Verificar estructura
-      - name: Verificar archivos del proyecto
+      # 8. Verificar estructura
+      - name: Verificar archivos
         run: |
           test -f pubspec.yaml
           test -f android/app/build.gradle.kts
           test -f android/gradlew
-          echo "Estructura Android correcta"
+          echo "Proyecto Android localizado"
 
-      # 8. Descargar dependencias
-      - name: Descargar dependencias
-        run: |
-          flutter pub get
+      # 9. Descargar dependencias
+      - name: Instalar dependencias Flutter
+        run: flutter pub get
 
-      # 9. Limpiar compilaciones anteriores
-      - name: Limpiar proyecto
-        run: |
-          flutter clean
-          flutter pub get
-
-      # 10. Verificar proyecto Android
-      - name: Verificar configuración Android
+      # 10. Verificar Gradle
+      - name: Diagnóstico Gradle
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew tasks --no-daemon
+          ./gradlew --version
           cd ..
 
       # 11. Compilar APK
-      - name: Compilar APK GACS V3.5
+      - name: Generar APK Release
         run: |
           flutter build apk --release --verbose
 
-      # 12. Verificar APK
-      - name: Verificar archivo APK
+      # 12. Comprobar APK
+      - name: Verificar APK
         run: |
-          test -f build/app/outputs/flutter-apk/app-release.apk
-          ls -lh build/app/outputs/flutter-apk/
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$APK"
+          ls -lh "$APK"
 
       # 13. Guardar APK
-      - name: Guardar APK GACS V3.5
+      - name: Guardar GACS V3.5
         uses: actions/upload-artifact@v4
         with:
           name: GACS-V3.5-APK
