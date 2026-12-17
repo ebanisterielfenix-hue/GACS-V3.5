@@ -111,3 +111,76 @@ jobs:
 
           echo "===== ESTRUCTURA DEL PROYECTO ====="
           find . -maxdepth 3 -type d | head -100
+          
+
+      # 9. Localizar proyecto Flutter
+      - name: Localizar proyecto GACS
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PUBSPEC=$(find . -name pubspec.yaml \
+            -not -path "*/.pub-cache/*" \
+            -not -path "*/build/*" \
+            -print -quit)
+
+          if [ -z "$PUBSPEC" ]; then
+            echo "ERROR: No se encontró pubspec.yaml"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PUBSPEC")
+
+          echo "Proyecto encontrado: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          test -d "$PROJECT_DIR/android"
+          test -f "$PROJECT_DIR/android/app/build.gradle" || \
+          test -f "$PROJECT_DIR/android/app/build.gradle.kts"
+
+      # 10. Instalar dependencias
+      - name: Descargar dependencias Flutter
+        shell: bash
+        run: |
+          set -e
+          cd "$PROJECT_DIR"
+          flutter pub get
+
+      # 11. Verificar Flutter
+      - name: Analizar proyecto
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          flutter analyze
+
+      # 12. Generar APK
+      - name: Compilar APK Release
+        shell: bash
+        run: |
+          set -e
+          cd "$PROJECT_DIR"
+          flutter build apk --release
+
+      # 13. Comprobar APK
+      - name: Verificar APK generado
+        shell: bash
+        run: |
+          set -e
+
+          APK="$PROJECT_DIR/build/app/outputs/flutter-apk/app-release.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: No se generó el APK"
+            exit 1
+          fi
+
+          ls -lh "$APK"
+
+      # 14. Guardar APK en GitHub
+      - name: Publicar APK descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: GACS-V3.5-APK-ANDROID
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
