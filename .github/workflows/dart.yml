@@ -16,60 +16,91 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      # 1. Descargar proyecto
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
+      # 2. Instalar Java 17
       - name: Instalar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar Android SDK
-        shell: bash
+      # 3. Instalar Android SDK y aceptar licencias
+      - name: Instalar Android SDK y licencias
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+
+      # 4. Instalar componentes Android
+      - name: Configurar Android API 36
         run: |
-          set -e
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-
-          if [ ! -f "$SDKMANAGER" ]; then
-            echo "ERROR: No se encuentra sdkmanager"
-            find "$ANDROID_HOME/cmdline-tools" -name sdkmanager
-            exit 1
-          fi
-
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
-
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+          sdkmanager --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0"
 
+      # 5. Instalar Flutter
       - name: Instalar Flutter estable
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
+      # 6. Diagnosticar herramientas
       - name: Diagnóstico del entorno
         run: |
-          flutter --version
+          echo "===== JAVA ====="
           java -version
+
+          echo "===== FLUTTER ====="
+          flutter --version
+
+          echo "===== ANDROID ====="
           flutter doctor -v
 
-      - name: Descargar dependencias
-        run: flutter pub get
-
-      - name: Verificar proyecto Android
+      # 7. Verificar estructura
+      - name: Verificar archivos del proyecto
         run: |
+          test -f pubspec.yaml
           test -f android/app/build.gradle.kts
-          test -f android/gradle/wrapper/gradle-wrapper.properties
+          test -f android/gradlew
+          echo "Estructura Android correcta"
+
+      # 8. Descargar dependencias
+      - name: Descargar dependencias
+        run: |
+          flutter pub get
+
+      # 9. Limpiar compilaciones anteriores
+      - name: Limpiar proyecto
+        run: |
+          flutter clean
+          flutter pub get
+
+      # 10. Verificar proyecto Android
+      - name: Verificar configuración Android
+        run: |
           chmod +x android/gradlew
+          cd android
+          ./gradlew tasks --no-daemon
+          cd ..
 
-      - name: Compilar APK
-        run: flutter build apk --release --verbose
+      # 11. Compilar APK
+      - name: Compilar APK GACS V3.5
+        run: |
+          flutter build apk --release --verbose
 
-      - name: Guardar APK
+      # 12. Verificar APK
+      - name: Verificar archivo APK
+        run: |
+          test -f build/app/outputs/flutter-apk/app-release.apk
+          ls -lh build/app/outputs/flutter-apk/
+
+      # 13. Guardar APK
+      - name: Guardar APK GACS V3.5
         uses: actions/upload-artifact@v4
         with:
           name: GACS-V3.5-APK
