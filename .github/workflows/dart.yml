@@ -187,7 +187,7 @@ jobs:
           echo "===== COMPILACION APK ====="
           flutter build apk --release --verbose
 
-        run: flutter build apk --release
+        
 
       # 14. Guardar APK
       - name: Guardar APK
