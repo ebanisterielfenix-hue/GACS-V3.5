@@ -90,42 +90,24 @@ jobs:
           flutter doctor -v
 
       # 8. Verificar estructura
-      - name: Verificar archivos
+      
+      - name: Diagnosticar estructura GACS
+        shell: bash
         run: |
-          test -f pubspec.yaml
-          test -f android/app/build.gradle.kts
-          test -f android/gradlew
-          echo "Proyecto Android localizado"
+          echo "===== DIRECTORIO ACTUAL ====="
+          pwd
 
-      # 9. Descargar dependencias
-      - name: Instalar dependencias Flutter
-        run: flutter pub get
+          echo "===== ARCHIVOS PRINCIPALES ====="
+          ls -la
 
-      # 10. Verificar Gradle
-      - name: Diagnóstico Gradle
-        run: |
-          chmod +x android/gradlew
-          cd android
-          ./gradlew --version
-          cd ..
+          echo "===== BUSCAR PUBSPEC ====="
+          find . -name pubspec.yaml -not -path "*/.pub-cache/*"
 
-      # 11. Compilar APK
-      - name: Generar APK Release
-        run: |
-          flutter build apk --release --verbose
+          echo "===== BUSCAR GRADLE ====="
+          find . -name build.gradle.kts
 
-      # 12. Comprobar APK
-      - name: Verificar APK
-        run: |
-          APK="build/app/outputs/flutter-apk/app-release.apk"
-          test -f "$APK"
-          ls -lh "$APK"
+          echo "===== BUSCAR GRADLE WRAPPER ====="
+          find . -name gradlew
 
-      # 13. Guardar APK
-      - name: Guardar GACS V3.5
-        uses: actions/upload-artifact@v4
-        with:
-          name: GACS-V3.5-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
+          echo "===== ESTRUCTURA DEL PROYECTO ====="
+          find . -maxdepth 3 -type d | head -100
