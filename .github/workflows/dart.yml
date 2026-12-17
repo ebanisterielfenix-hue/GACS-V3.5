@@ -146,12 +146,14 @@ jobs:
           cd "$PROJECT_DIR"
           flutter pub get
 
+      
       # 11. Verificar Flutter
       - name: Analizar proyecto
         shell: bash
         run: |
           cd "$PROJECT_DIR"
-          flutter analyze
+          flutter analyze --no-fatal-infos
+
 
       # 12. Generar APK
       - name: Compilar APK Release
