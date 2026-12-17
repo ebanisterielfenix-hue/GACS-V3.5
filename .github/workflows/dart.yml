@@ -92,20 +92,21 @@ jobs:
           java -version
           adb version
 
-      # 7. Generar estructura nativa Android
+      
+      # 7. Generar o reparar estructura nativa Android
       - name: Crear estructura Android
         shell: bash
         run: |
           set -e
 
-          if [ ! -f android/app/build.gradle.kts ] && \
-             [ ! -f android/app/build.gradle ]; then
-            echo "Generando estructura Android de Flutter..."
+          if [ ! -f android/app/src/main/AndroidManifest.xml ] || [ ! -f android/gradlew ]; then
+            echo "Estructura Android incompleta. Regenerando..."
             rm -rf android
             flutter create --platforms=android --org com.gacs .
           else
-            echo "Estructura Android existente detectada."
+            echo "Estructura Android completa."
           fi
+
 
       # 8. Configurar SDK 36
       - name: Configurar Gradle Android
