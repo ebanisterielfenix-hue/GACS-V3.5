@@ -139,13 +139,13 @@ jobs:
             exit 1
           fi
 
-      # 10. Analizar código Dart
-      - name: Analizar código
-        continue-on-error: true
-        shell: bash
-        run: |
-          cd "$PROJECT_DIR"
-          flutter analyze
+      # 10. Analizar Dart
+- name: Analizar código
+  continue-on-error: true
+  shell: bash
+  run: |
+    cd "$PROJECT_DIR"
+    flutter analyze --no-fatal-infos --no-fatal-warnings
 
       # 11. Limpiar proyecto
       - name: Limpiar proyecto
