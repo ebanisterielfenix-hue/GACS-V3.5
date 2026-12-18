@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.gacs.gacs_v35"
-    compileSdk = 36
+    compileSdk =38
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
