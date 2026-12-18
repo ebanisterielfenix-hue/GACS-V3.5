@@ -33,17 +33,6 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// Configuración Android API 36
-subprojects {
-    plugins.withId("com.android.library") {
-        extensions.configure<com.android.build.gradle.LibraryExtension>(
-            "android"
-        ) {
-            compileSdk = 36
-        }
-    }
-}
-
 // Una sola tarea clean
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
