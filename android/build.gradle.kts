@@ -22,3 +22,19 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Configurar todos los módulos Android de GACS con API 36
+subprojects {
+    afterEvaluate {
+        val androidExtension = extensions.findByName("android")
+
+        if (androidExtension != null) {
+            androidExtension.javaClass
+                .getMethod(
+                    "setCompileSdkVersion",
+                    Int::class.javaPrimitiveType
+                )
+                .invoke(androidExtension, 36)
+        }
+    }
+}
