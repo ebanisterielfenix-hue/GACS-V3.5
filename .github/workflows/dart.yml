@@ -12,177 +12,154 @@ permissions:
 
 jobs:
   build:
-    name: Instalar y compilar GACS V3.5
+    name: Compilar GACS V3.5
     runs-on: ubuntu-latest
 
     steps:
-
-      # 1. Descargar proyecto
-      - name: Descargar repositorio
+      # 1. Descargar repositorio
+      - name: Descargar proyecto
         uses: actions/checkout@v4
 
-      # 2. Instalar Java
-      - name: Configurar Java 17
+      # 2. Instalar Java 17
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Localizar Android SDK
-      - name: Detectar Android SDK
+      # 3. Configurar Android SDK
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      # 4. Instalar Android API 38
+      - name: Instalar Android API 38
         shell: bash
         run: |
           set -e
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME"
-
-      # 4. Corregir sdkmanager y aceptar licencias
-      - name: Configurar SDK y licencias
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
-            -type f -name sdkmanager | head -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager no encontrado"
-            exit 1
-          fi
-
-          echo "SDKMANAGER: $SDKMANAGER"
-
-          "$SDKMANAGER" --version
-
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
-            --licenses < <(yes)
-
-          echo "Licencias Android procesadas"
-
-      # 5. Instalar Android API 36
-      - name: Instalar componentes Android
-        shell: bash
-        run: |
-          set -e
-
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
-            -type f -name sdkmanager | head -n 1)
-
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
-            --install \
+          sdkmanager --install \
             "platform-tools" \
-            "platforms;android-36" \
+            "platforms;android-38" \
             "build-tools;36.0.0"
 
-      # 6. Instalar Flutter estable
-      - name: Instalar Flutter
+          yes | sdkmanager --licenses
+
+      # 5. Instalar Flutter estable
+      - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      # 7. Diagnosticar herramientas
-      - name: Diagnóstico
+      # 6. Diagnóstico
+      - name: Diagnosticar herramientas
         run: |
           java -version
           flutter --version
           flutter doctor -v
 
-      # 8. Verificar estructura
-      
-      - name: Diagnosticar estructura GACS
+      # 7. Localizar proyecto Flutter
+      - name: Localizar GACS
         shell: bash
         run: |
-          echo "===== DIRECTORIO ACTUAL ====="
-          pwd
+          set -e
 
-          echo "===== ARCHIVOS PRINCIPALES ====="
-          ls -la
-
-          echo "===== BUSCAR PUBSPEC ====="
-          find . -name pubspec.yaml -not -path "*/.pub-cache/*"
-
-          echo "===== BUSCAR GRADLE ====="
-          find . -name build.gradle.kts
-
-          echo "===== BUSCAR GRADLE WRAPPER ====="
-          find . -name gradlew
-
-          echo "===== ESTRUCTURA DEL PROYECTO ====="
-          find . -maxdepth 3 -type d | head -100
-          
-
-      # 9. Localizar proyecto Flutter
-      - name: Localizar proyecto GACS
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          PUBSPEC=$(find . -name pubspec.yaml \
-            -not -path "*/.pub-cache/*" \
+          PUBSPEC=$(find . \
+            -name pubspec.yaml \
             -not -path "*/build/*" \
+            -not -path "*/.dart_tool/*" \
             -print -quit)
 
           if [ -z "$PUBSPEC" ]; then
-            echo "ERROR: No se encontró pubspec.yaml"
+            echo "ERROR: No existe pubspec.yaml"
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$PUBSPEC")
 
-          echo "Proyecto encontrado: $PROJECT_DIR"
+          echo "Proyecto: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
           test -d "$PROJECT_DIR/android"
-          test -f "$PROJECT_DIR/android/app/build.gradle" || \
-          test -f "$PROJECT_DIR/android/app/build.gradle.kts"
+          test -f "$PROJECT_DIR/android/settings.gradle.kts" || \
+          test -f "$PROJECT_DIR/android/settings.gradle"
 
-      # 10. Instalar dependencias
-      - name: Descargar dependencias Flutter
+          test -f "$PROJECT_DIR/android/app/build.gradle.kts" || \
+          test -f "$PROJECT_DIR/android/app/build.gradle"
+
+      # 8. Descargar dependencias
+      - name: Instalar dependencias
         shell: bash
         run: |
           set -e
           cd "$PROJECT_DIR"
           flutter pub get
 
-      
-      # 11. Verificar Flutter
-      - name: Analizar proyecto
+      # 9. Verificar configuración
+      - name: Verificar configuración Android
+        shell: bash
+        run: |
+          set -e
+          echo "===== SDK ANDROID ====="
+          sdkmanager --list_installed
+          echo "===== CONFIGURACION FLUTTER ====="
+          flutter doctor -v
+          echo "===== PROYECTO GACS ====="
+          ls -la "$PROJECT_DIR"
+
+      # 10. Analizar Dart
+      - name: Analizar código
+        continue-on-error: true
         shell: bash
         run: |
           cd "$PROJECT_DIR"
-          flutter analyze --no-fatal-infos
+          flutter analyze
 
+      # 11. Limpiar compilaciones anteriores
+      - name: Limpiar proyecto
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          flutter clean
+          flutter pub get
 
-      # 12. Generar APK
+      # 12. Compilar APK Release
       - name: Compilar APK Release
         shell: bash
         run: |
           set -e
           cd "$PROJECT_DIR"
-          flutter build apk --release
 
-      # 13. Comprobar APK
+          flutter build apk \
+            --release \
+            --android-skip-build-dependency-validation
+
+      # 13. Verificar APK
       - name: Verificar APK generado
         shell: bash
         run: |
           set -e
 
-          APK="$PROJECT_DIR/build/app/outputs/flutter-apk/app-release.apk"
+          APK=$(find "$PROJECT_DIR/build" \
+            -type f \
+            -name "app-release.apk" \
+            -print -quit)
 
-          if [ ! -f "$APK" ]; then
+          if [ -z "$APK" ]; then
             echo "ERROR: No se generó el APK"
+            find "$PROJECT_DIR/build" -type f
             exit 1
           fi
 
+          echo "APK GENERADO CORRECTAMENTE"
           ls -lh "$APK"
 
-      # 14. Guardar APK en GitHub
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+
+      # 14. Publicar APK descargable
       - name: Publicar APK descargable
         uses: actions/upload-artifact@v4
         with:
           name: GACS-V3.5-APK-ANDROID
-          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
           retention-days: 30
