@@ -36,17 +36,20 @@ jobs:
           packages: 'platform-tools'
 
 
-      # 4. Instalar Android API 38
-      - name: Instalar Android API 38
+      # 4. 
+      # 4. Instalar Android API 36
+      - name: Instalar Android API 36
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
+
           sdkmanager --install \
             "platform-tools" \
-            "platforms;android-38" \
+            "platforms;android-36" \
             "build-tools;36.0.0"
 
           yes | sdkmanager --licenses
+
 
       # 5. Instalar Flutter estable
       - name: Configurar Flutter
