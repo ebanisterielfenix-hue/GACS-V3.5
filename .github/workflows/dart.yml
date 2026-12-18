@@ -14,8 +14,10 @@ jobs:
   build:
     name: Compilar GACS V3.5
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
+
       # 1. Descargar repositorio
       - name: Descargar proyecto
         uses: actions/checkout@v4
@@ -28,26 +30,19 @@ jobs:
           java-version: '17'
 
       # 3. Configurar Android SDK
-      
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          cmdline-tools-version: 14742923
-          packages: 'platform-tools'
 
-      
       # 4. Instalar Android API 36
       - name: Instalar Android API 36
         shell: bash
         run: |
           set -e
-
+          yes | sdkmanager --licenses
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0"
-
-
 
       # 5. Instalar Flutter estable
       - name: Configurar Flutter
@@ -56,18 +51,21 @@ jobs:
           channel: stable
           cache: true
 
-      # 6. Diagnóstico
+      # 6. Diagnosticar herramientas
       - name: Diagnosticar herramientas
         run: |
           java -version
           flutter --version
           flutter doctor -v
+          sdkmanager --list_installed
 
       # 7. Localizar proyecto Flutter
       - name: Localizar GACS
         shell: bash
         run: |
           set -e
+
+          echo "===== BUSCANDO GACS ====="
 
           PUBSPEC=$(find . \
             -name pubspec.yaml \
@@ -82,15 +80,31 @@ jobs:
 
           PROJECT_DIR=$(dirname "$PUBSPEC")
 
-          echo "Proyecto: $PROJECT_DIR"
+          echo "PROYECTO: $PROJECT_DIR"
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          test -d "$PROJECT_DIR/android"
-          test -f "$PROJECT_DIR/android/settings.gradle.kts" || \
-          test -f "$PROJECT_DIR/android/settings.gradle"
+          echo "===== VERIFICANDO ANDROID ====="
 
-          test -f "$PROJECT_DIR/android/app/build.gradle.kts" || \
-          test -f "$PROJECT_DIR/android/app/build.gradle"
+          if [ ! -d "$PROJECT_DIR/android" ]; then
+            echo "ERROR: No existe carpeta Android"
+            exit 1
+          fi
+
+          echo "===== ARCHIVOS GRADLE ====="
+
+          find "$PROJECT_DIR/android" \
+            -maxdepth 3 \
+            -type f \
+            \( -name "build.gradle" -o -name "build.gradle.kts" \) \
+            -print
+
+          echo "===== COMPILES SDK ====="
+
+          grep -R -n "compileSdk" \
+            "$PROJECT_DIR/android" || true
+
+          echo "===== DIAGNOSTICO FINALIZADO ====="
 
       # 8. Descargar dependencias
       - name: Instalar dependencias
@@ -100,19 +114,27 @@ jobs:
           cd "$PROJECT_DIR"
           flutter pub get
 
-      # 9. Verificar configuración
+      # 9. Verificar configuración Android
       - name: Verificar configuración Android
         shell: bash
         run: |
           set -e
+
           echo "===== SDK ANDROID ====="
           sdkmanager --list_installed
-          echo "===== CONFIGURACION FLUTTER ====="
-          flutter doctor -v
-          echo "===== PROYECTO GACS ====="
-          ls -la "$PROJECT_DIR"
 
-      # 10. Analizar Dart
+          echo "===== CONFIGURACION GRADLE ====="
+
+          if [ -f "$PROJECT_DIR/android/app/build.gradle.kts" ]; then
+            cat "$PROJECT_DIR/android/app/build.gradle.kts"
+          elif [ -f "$PROJECT_DIR/android/app/build.gradle" ]; then
+            cat "$PROJECT_DIR/android/app/build.gradle"
+          else
+            echo "ERROR: No existe Gradle de la aplicación"
+            exit 1
+          fi
+
+      # 10. Analizar código Dart
       - name: Analizar código
         continue-on-error: true
         shell: bash
@@ -120,10 +142,11 @@ jobs:
           cd "$PROJECT_DIR"
           flutter analyze
 
-      # 11. Limpiar compilaciones anteriores
+      # 11. Limpiar proyecto
       - name: Limpiar proyecto
         shell: bash
         run: |
+          set -e
           cd "$PROJECT_DIR"
           flutter clean
           flutter pub get
@@ -136,36 +159,43 @@ jobs:
           cd "$PROJECT_DIR"
 
           flutter build apk \
-            --release \
-            --android-skip-build-dependency-validation
+            --release
 
-      # 13. Verificar APK
+      # 13. Verificar APK generado
       - name: Verificar APK generado
         shell: bash
         run: |
           set -e
 
-          APK=$(find "$PROJECT_DIR/build" \
-            -type f \
-            -name "app-release.apk" \
-            -print -quit)
+          APK="$PROJECT_DIR/build/app/outputs/flutter-apk/app-release.apk"
 
-          if [ -z "$APK" ]; then
-            echo "ERROR: No se generó el APK"
-            find "$PROJECT_DIR/build" -type f
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: No se genero el APK"
+            find "$PROJECT_DIR/build" -type f -name "*.apk"
             exit 1
           fi
 
           echo "APK GENERADO CORRECTAMENTE"
           ls -lh "$APK"
 
-          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
-
       # 14. Publicar APK descargable
       - name: Publicar APK descargable
         uses: actions/upload-artifact@v4
         with:
           name: GACS-V3.5-APK-ANDROID
-          path: ${{ env.APK_PATH }}
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      # 15. Resumen final
+      - name: Resumen de compilación
+        if: always()
+        shell: bash
+        run: |
+          echo "================================"
+          echo "       GACS V3.5 ANDROID"
+          echo "================================"
+          echo "Proceso de compilacion finalizado."
+          echo "Revisar los pasos anteriores."
+          echo "El APK se publica como artefacto"
+          echo "solamente si la compilacion tuvo exito."
