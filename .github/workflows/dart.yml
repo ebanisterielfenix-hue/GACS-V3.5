@@ -35,20 +35,18 @@ jobs:
           cmdline-tools-version: 14742923
           packages: 'platform-tools'
 
-
-      # 4. 
+      
       # 4. Instalar Android API 36
       - name: Instalar Android API 36
         shell: bash
         run: |
-          set -euo pipefail
+          set -e
 
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0"
 
-          yes | sdkmanager --licenses
 
 
       # 5. Instalar Flutter estable
