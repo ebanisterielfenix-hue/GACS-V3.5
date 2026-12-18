@@ -23,12 +23,13 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// Configurar todos los módulos Android de GACS con API 36
-subprojects {
-    afterEvaluate {
-        val androidExtension = extensions.findByName("android")
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
 
-        
+
+}
+
+// Configurar API 36 para todas las bibliotecas Android
 subprojects {
     plugins.withId("com.android.library") {
         extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
