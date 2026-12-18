@@ -37,12 +37,16 @@ jobs:
       - name: Instalar Android API 36
         shell: bash
         run: |
+          
           set -e
-          yes | sdkmanager --licenses
+
+          yes | sdkmanager --licenses || true
+
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0"
+
 
       
       # 5. Instalar Flutter estable
