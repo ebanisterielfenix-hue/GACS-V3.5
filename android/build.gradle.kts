@@ -19,9 +19,9 @@ val newBuildDir: Directory =
 
 rootProject.layout.buildDirectory.value(newBuildDir)
 
-// Directorios de los módulos
-subprojects {
 
+ // Directorios de los módulos
+subprojects {
     val newSubprojectBuildDir: Directory =
         newBuildDir.dir(project.name)
 
@@ -29,12 +29,10 @@ subprojects {
         newSubprojectBuildDir
     )
 
-  
-subprojects {
+    // Android API 36 para las bibliotecas
     plugins.withId("com.android.library") {
-        extensions.configure<com.android.build.gradle.LibraryExtension> {
+        extensions.configure<LibraryExtension> {
             compileSdk = 36
         }
     }
 }
-  
