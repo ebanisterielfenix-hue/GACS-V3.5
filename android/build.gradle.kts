@@ -38,11 +38,15 @@ subprojects {
 }
 
 // Dependencia del proyecto principal
+
 subprojects {
     project.evaluationDependsOn(":app")
-}
 
-// Limpieza
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
+    afterEvaluate {
+        val androidExtension = extensions.findByName("android")
+
+        if (androidExtension is com.android.build.gradle.BaseExtension) {
+            androidExtension.compileSdkVersion(36)
+        }
+    }
 }
