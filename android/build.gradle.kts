@@ -19,25 +19,11 @@ val newBuildDir: Directory =
 
 rootProject.layout.buildDirectory.value(newBuildDir)
 
-// Configuración de todos los módulos Android
-subprojects {
-
-    val newSubprojectBuildDir: Directory =
-        newBuildDir.dir(project.name)
-
-    project.layout.buildDirectory.value(
-        newSubprojectBuildDir
-    )
-
-    // Forzar Android API 36 en todas las bibliotecas
-    plugins.withId("com.android.library") {
-        extensions.configure<LibraryExtension> {
-            compileSdk = 36
-        }
+// FORZAR ANDROID API 36 EN TODAS LAS BIBLIOTECAS
+plugins.withId("com.android.library") {
+    afterEvaluate {
+        extensions.findByType(
+            LibraryExtension::class.java
+        )?.compileSdk = 36
     }
-}
-
-// Limpiar compilación
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
 }
