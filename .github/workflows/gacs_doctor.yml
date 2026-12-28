@@ -1,118 +1,63 @@
 
-name: GACS DOCTOR V3.5 - Diagnostico Android
-
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  doctor:
-    name: Revisar configuracion Android
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Descargar proyecto
-        uses: actions/checkout@v4
-
-      - name: Instalar Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools platforms;android-36'
-
-      - name: Instalar Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Identificar proyecto
+      - name: GACS Doctor - Reparar Android API 34 a 36
         shell: bash
         run: |
           set -e
-          PUBSPEC=$(find . -type f -name pubspec.yaml \
-            -not -path '*/.dart_tool/*' \
-            -not -path '*/build/*' | head -n 1)
 
-          if [ -z "$PUBSPEC" ]; then
-            echo "ERROR: No se encontro pubspec.yaml"
-            exit 1
-          fi
+          echo "=== GACS DOCTOR: REPARACION ANDROID ==="
 
-          PROJECT_DIR=$(dirname "$PUBSPEC")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Proyecto encontrado: $PROJECT_DIR"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-      - name: Ejecutar GACS Doctor
-        shell: bash
+          app = Path("android/app/build.gradle.kts")
+          root = Path("android/build.gradle.kts")
+
+          if not app.exists() or not root.exists():
+              raise SystemExit("ERROR: No se encontraron los archivos Gradle.")
+
+          # Reparar compileSdk de la aplicacion
+          content = app.read_text()
+
+          content, changes = re.subn(
+              r'(?m)^(\s*compileSdk\s*=\s*)\d+(\s*(?://.*)?$)',
+              r'\g<1>36\g<2>',
+              content
+          )
+
+          if changes:
+              app.write_text(content)
+              print("Aplicacion actualizada a API 36.")
+          elif not re.search(r'compileSdk\s*=\s*36\b', content):
+              print("AVISO: Revisar compileSdk de la aplicacion.")
+          
+          # Forzar API 36 en bibliotecas Android Flutter
+          root_content = root.read_text()
+
+          marker = "// GACS DOCTOR: ANDROID API 36"
+
+          repair = """
+          // GACS DOCTOR: ANDROID API 36
+          subprojects {
+              plugins.withId("com.android.library") {
+                  extensions.configure<com.android.build.gradle.LibraryExtension> {
+                      compileSdk = 36
+                  }
+              }
+          }
+          """
+
+          if marker not in root_content:
+              root.write_text(root_content.rstrip() + "\n\n" + repair)
+
+          print("Configuracion global de bibliotecas API 36 instalada.")
+          print("Reparacion automatica finalizada.")
+          PY
+
+      - name: Limpiar y descargar dependencias
         run: |
-          cd "$PROJECT_DIR"
-
-          echo "================================"
-          echo "       GACS DOCTOR V3.5"
-          echo "================================"
-
-          echo ""
-          echo "1. VERSIONES INSTALADAS"
-          flutter --version
-          java -version
-          sdkmanager --list_installed
-
-          echo ""
-          echo "2. CONFIGURACION ANDROID"
-
-          find android -type f \
-            \( -name '*.gradle' -o -name '*.gradle.kts' \) \
-            -print
-
-          echo ""
-          echo "3. BUSCAR ANDROID API 34, 35 Y 36"
-
-          grep -RInE \
-            'compileSdk|compileSdkVersion|targetSdk|minSdk' \
-            android \
-            --include='*.gradle' \
-            --include='*.gradle.kts' \
-            || true
-
-          echo ""
-          echo "4. BUSCAR API 34 EN DEPENDENCIAS"
-
-          grep -RInE \
-            'compileSdk[[:space:]]*=?[[:space:]]*34|compileSdkVersion[[:space:]]*=?[[:space:]]*34' \
-            "$HOME/.pub-cache" \
-            --include='*.gradle' \
-            --include='*.gradle.kts' \
-            2>/dev/null || true
-
-          echo ""
-          echo "5. VERSION DE FILE PICKER"
-
-          grep -n -A 3 -B 2 'file_picker' \
-            pubspec.yaml pubspec.lock || true
-
-          echo ""
-          echo "6. DEPENDENCIAS FLUTTER"
-
+          flutter clean
           flutter pub get
-          flutter pub deps --style=compact
 
-          echo ""
-          echo "7. INFORMACION GRADLE"
-
-          cd android
-          chmod +x gradlew
-          ./gradlew --version
-
-          echo ""
-          echo "================================"
-          echo " DIAGNOSTICO FINALIZADO"
-          echo "================================"
+      - name: Compilar APK Release
+        run: flutter build apk --release
