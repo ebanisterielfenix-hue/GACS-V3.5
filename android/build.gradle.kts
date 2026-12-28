@@ -1,6 +1,7 @@
 
 import org.gradle.api.file.Directory
 import org.gradle.api.tasks.Delete
+import com.android.build.gradle.LibraryExtension
 
 // Repositorios generales
 allprojects {
@@ -28,11 +29,20 @@ subprojects {
         newSubprojectBuildDir
     )
 
+    // FORZAR ANDROID API 36 EN LAS BIBLIOTECAS
     plugins.withId("com.android.library") {
-        extensions.configure<
-            com.android.build.gradle.LibraryExtension
-        > {
+        extensions.configure<LibraryExtension> {
             compileSdk = 36
         }
     }
+}
+
+// Dependencia del proyecto principal
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+// Limpieza
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
 }
