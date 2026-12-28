@@ -1,10 +1,13 @@
 
-      - name: GACS Doctor - Reparar Android API 34 a 36
+      - name: GACS Doctor - Reparacion Android API 36
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
-          echo "=== GACS DOCTOR: REPARACION ANDROID ==="
+          echo "=== GACS DOCTOR V3.5 ==="
+          echo "=== REPARACION ANDROID ==="
+
+          cd "$PROJECT_DIR"
 
           python3 - <<'PY'
           from pathlib import Path
@@ -13,51 +16,70 @@
           app = Path("android/app/build.gradle.kts")
           root = Path("android/build.gradle.kts")
 
-          if not app.exists() or not root.exists():
-              raise SystemExit("ERROR: No se encontraron los archivos Gradle.")
+          for file in (app, root):
+              if not file.is_file():
+                  raise SystemExit(f"ERROR: Falta {file}")
 
-          # Reparar compileSdk de la aplicacion
+          # Verificar compileSdk de la aplicacion
           content = app.read_text()
 
-          content, changes = re.subn(
-              r'(?m)^(\s*compileSdk\s*=\s*)\d+(\s*(?://.*)?$)',
-              r'\g<1>36\g<2>',
-              content
-          )
-
-          if changes:
+          if not re.search(r'\bcompileSdk\s*=\s*36\b', content):
+              content, count = re.subn(
+                  r'(?m)^(\s*compileSdk\s*=\s*)\d+',
+                  r'\g<1>36',
+                  content,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit(
+                      "ERROR: No se pudo reparar compileSdk de app."
+                  )
               app.write_text(content)
-              print("Aplicacion actualizada a API 36.")
-          elif not re.search(r'compileSdk\s*=\s*36\b', content):
-              print("AVISO: Revisar compileSdk de la aplicacion.")
-          
-          # Forzar API 36 en bibliotecas Android Flutter
-          root_content = root.read_text()
 
-          marker = "// GACS DOCTOR: ANDROID API 36"
+          print("OK: Aplicacion configurada con API 36.")
+
+          # Comprobar la configuracion de bibliotecas
+          root_content = root.read_text()
+          marker = "// GACS DOCTOR API36 LIBRARIES"
 
           repair = """
-          // GACS DOCTOR: ANDROID API 36
-          subprojects {
-              plugins.withId("com.android.library") {
-                  extensions.configure<com.android.build.gradle.LibraryExtension> {
-                      compileSdk = 36
-                  }
-              }
-          }
-          """
+// GACS DOCTOR API36 LIBRARIES
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension> {
+            compileSdk = 36
+        }
+    }
+}
+"""
 
           if marker not in root_content:
               root.write_text(root_content.rstrip() + "\n\n" + repair)
 
-          print("Configuracion global de bibliotecas API 36 instalada.")
-          print("Reparacion automatica finalizada.")
+          print("OK: Configuracion global de bibliotecas revisada.")
+          print("=== REPARACION TERMINADA ===")
           PY
 
-      - name: Limpiar y descargar dependencias
+      - name: GACS Doctor - Verificar reparacion
+        shell: bash
         run: |
-          flutter clean
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          echo "=== VERIFICAR API ANDROID ==="
+          grep -R -n "compileSdk" android \
+            --include="*.gradle" \
+            --include="*.gradle.kts"
+
+          echo "=== VERIFICAR DEPENDENCIAS ==="
           flutter pub get
 
-      - name: Compilar APK Release
-        run: flutter build apk --release
+      - name: GACS Doctor - Probar compilacion
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          flutter clean
+          flutter pub get
+          flutter build apk --release
