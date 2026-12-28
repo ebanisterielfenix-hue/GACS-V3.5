@@ -39,14 +39,11 @@ subprojects {
 
 // Dependencia del proyecto principal
 
+
 subprojects {
-    project.evaluationDependsOn(":app")
-
-    afterEvaluate {
-        val androidExtension = extensions.findByName("android")
-
-        if (androidExtension is com.android.build.gradle.BaseExtension) {
-            androidExtension.compileSdkVersion(36)
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension> {
+            compileSdk = 36
         }
     }
 }
