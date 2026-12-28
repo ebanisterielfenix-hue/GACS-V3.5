@@ -20,10 +20,10 @@ val newBuildDir: Directory =
 rootProject.layout.buildDirectory.value(newBuildDir)
 
 // FORZAR ANDROID API 36 EN TODAS LAS BIBLIOTECAS
-plugins.withId("com.android.library") {
-    afterEvaluate {
-        extensions.findByType(
-            LibraryExtension::class.java
-        )?.compileSdk = 36
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<LibraryExtension> {
+            compileSdk = 36
+        }
     }
 }
