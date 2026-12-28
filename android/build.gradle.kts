@@ -29,17 +29,7 @@ subprojects {
         newSubprojectBuildDir
     )
 
-    // FORZAR ANDROID API 36 EN LAS BIBLIOTECAS
-    plugins.withId("com.android.library") {
-        extensions.configure<LibraryExtension> {
-            compileSdk = 36
-        }
-    }
-}
-
-// Dependencia del proyecto principal
-
-
+  
 subprojects {
     plugins.withId("com.android.library") {
         extensions.configure<com.android.build.gradle.LibraryExtension> {
@@ -47,3 +37,4 @@ subprojects {
         }
     }
 }
+  
