@@ -20,20 +20,19 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 
 // Directorios de los módulos
 subprojects {
+
     val newSubprojectBuildDir: Directory =
         newBuildDir.dir(project.name)
 
     project.layout.buildDirectory.value(
         newSubprojectBuildDir
     )
-}
 
-// Dependencia del proyecto principal
-subprojects {
-    project.evaluationDependsOn(":app")
-}
-
-// Una sola tarea clean
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
+    plugins.withId("com.android.library") {
+        extensions.configure<
+            com.android.build.gradle.LibraryExtension
+        > {
+            compileSdk = 36
+        }
+    }
 }
