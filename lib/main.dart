@@ -6,16 +6,118 @@ void main() {
   runApp(const GacsApp());
 }
 
-// COLORES GENERALES
+// ======================================================
+// COLORES GACS
+// ======================================================
+
 class GacsColors {
-  static const Color black = Color(0xFF101010);
-  static const Color dark = Color(0xFF1B1B1B);
-  static const Color gold = Color(0xFFFFD700);
-  static const Color silver = Color(0xFFC0C0C0);
-  static const Color white = Color(0xFFFFFFFF);
+  static const black = Color(0xFF101010);
+  static const dark = Color(0xFF1B1B1B);
+  static const gold = Color(0xFFFFD700);
+  static const silver = Color(0xFFC0C0C0);
+  static const white = Colors.white;
 }
 
-// APLICACION PRINCIPAL
+// ======================================================
+// CONFIGURACION DE MODULOS
+// ======================================================
+
+class GacsModule {
+  final String name;
+  final String description;
+  final IconData icon;
+  final List<String> tools;
+
+  const GacsModule({
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.tools,
+  });
+}
+
+const List<GacsModule> gacsModules = [
+  GacsModule(
+    name: 'Arquitectura',
+    description: 'Diseño y planos arquitectónicos',
+    icon: Icons.architecture,
+    tools: [
+      'Diseño de planos',
+      'Distribución de espacios',
+      'Cálculo de áreas',
+      'Diseño de fachadas',
+      'Planos de construcción',
+      'Presupuesto arquitectónico',
+    ],
+  ),
+  GacsModule(
+    name: 'Ingeniería',
+    description: 'Cálculo y diseño de ingeniería',
+    icon: Icons.engineering,
+    tools: [
+      'Cálculo estructural',
+      'Resistencia de materiales',
+      'Mecánica de suelos',
+      'Diseño de cimentaciones',
+      'Cálculo de concreto',
+      'Cuantificación de acero',
+      'Presupuesto de obra',
+    ],
+  ),
+  GacsModule(
+    name: 'Diseño 3D',
+    description: 'Modelado y visualización 3D',
+    icon: Icons.view_in_ar,
+    tools: [
+      'Modelado 3D',
+      'Diseño de muebles',
+      'Diseño de interiores',
+      'Visualización de proyectos',
+      'Materiales y acabados',
+    ],
+  ),
+  GacsModule(
+    name: 'Multimedia',
+    description: 'Edición y creación multimedia',
+    icon: Icons.movie_creation,
+    tools: [
+      'Editor de imágenes',
+      'Edición de video',
+      'Diseño gráfico',
+      'Presentaciones',
+      'Catálogos digitales',
+    ],
+  ),
+  GacsModule(
+    name: 'Herramientas',
+    description: 'Herramientas de trabajo',
+    icon: Icons.build,
+    tools: [
+      'Calculadora',
+      'Conversor de unidades',
+      'Calculadora de materiales',
+      'Generador de presupuestos',
+      'Gestión de proyectos',
+    ],
+  ),
+  GacsModule(
+    name: 'Inteligencia Artificial',
+    description: 'Asistencia inteligente GACS',
+    icon: Icons.smart_toy,
+    tools: [
+      'Asistente de arquitectura',
+      'Asistente de ingeniería',
+      'Asistente de construcción',
+      'Asistente de diseño',
+      'Análisis de proyectos',
+    ],
+  ),
+];
+
+// ======================================================
+// APLICACION
+// ======================================================
+
 class GacsApp extends StatelessWidget {
   const GacsApp({super.key});
 
@@ -39,7 +141,10 @@ class GacsApp extends StatelessWidget {
   }
 }
 
-// PANTALLA DE BIENVENIDA
+// ======================================================
+// BIENVENIDA
+// ======================================================
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -51,18 +156,17 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _goToHome();
+    _start();
   }
 
-  Future<void> _goToHome() async {
+  Future<void> _start() async {
     await Future.delayed(const Duration(seconds: 3));
 
     if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => const HomeScreen(),
-      ),
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
     );
   }
 
@@ -75,22 +179,19 @@ class _SplashScreenState extends State<SplashScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF252525),
-              GacsColors.black,
-            ],
+            colors: [Color(0xFF252525), GacsColors.black],
           ),
         ),
-        child: Column(
+        child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.workspace_premium,
               color: GacsColors.gold,
               size: 105,
             ),
-            const SizedBox(height: 25),
-            const Text(
+            SizedBox(height: 25),
+            Text(
               'GACS',
               style: TextStyle(
                 color: GacsColors.gold,
@@ -99,8 +200,8 @@ class _SplashScreenState extends State<SplashScreen> {
                 letterSpacing: 8,
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'VERSION 3.5',
               style: TextStyle(
                 color: GacsColors.silver,
@@ -108,19 +209,14 @@ class _SplashScreenState extends State<SplashScreen> {
                 letterSpacing: 4,
               ),
             ),
-            const SizedBox(height: 35),
-            const Text(
+            SizedBox(height: 35),
+            Text(
               'Gabriel castillo te da la bienvenida',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: GacsColors.white,
-                fontSize: 16,
-              ),
+              style: TextStyle(color: GacsColors.white),
             ),
-            const SizedBox(height: 45),
-            const CircularProgressIndicator(
-              color: GacsColors.gold,
-            ),
+            SizedBox(height: 45),
+            CircularProgressIndicator(color: GacsColors.gold),
           ],
         ),
       ),
@@ -128,48 +224,19 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
+// ======================================================
 // PANEL PRINCIPAL
+// ======================================================
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  static const List<Map<String, dynamic>> modules = [
-    {
-      'name': 'Arquitectura',
-      'description': 'Diseño y planos arquitectónicos',
-      'icon': Icons.architecture,
-    },
-    {
-      'name': 'Ingeniería',
-      'description': 'Cálculo y diseño de ingeniería',
-      'icon': Icons.engineering,
-    },
-    {
-      'name': 'Diseño 3D',
-      'description': 'Modelado y visualización 3D',
-      'icon': Icons.view_in_ar,
-    },
-    {
-      'name': 'Multimedia',
-      'description': 'Edición y creación multimedia',
-      'icon': Icons.movie_creation,
-    },
-    {
-      'name': 'Herramientas',
-      'description': 'Herramientas de trabajo',
-      'icon': Icons.build,
-    },
-    {
-      'name': 'Inteligencia Artificial',
-      'description': 'Asistencia inteligente GACS',
-      'icon': Icons.smart_toy,
-    },
-  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: GacsColors.dark,
+        centerTitle: true,
         title: const Text(
           'GACS V3.5',
           style: TextStyle(
@@ -177,13 +244,9 @@ class HomeScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(
-              Icons.info_outline,
-              color: GacsColors.gold,
-            ),
+            icon: const Icon(Icons.info_outline, color: GacsColors.gold),
             onPressed: () {
               showAboutDialog(
                 context: context,
@@ -214,23 +277,17 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 'Selecciona el módulo de trabajo',
-                style: TextStyle(
-                  color: GacsColors.silver,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: GacsColors.silver),
               ),
               const SizedBox(height: 25),
-
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final columns =
-                      constraints.maxWidth >= 600 ? 3 : 2;
+                  final columns = constraints.maxWidth >= 600 ? 3 : 2;
 
                   return GridView.builder(
                     shrinkWrap: true,
-                    physics:
-                        const NeverScrollableScrollPhysics(),
-                    itemCount: modules.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: gacsModules.length,
                     gridDelegate:
                         SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
@@ -239,25 +296,16 @@ class HomeScreen extends StatelessWidget {
                       childAspectRatio: 0.92,
                     ),
                     itemBuilder: (context, index) {
-                      final module = modules[index];
+                      final module = gacsModules[index];
 
                       return ModuleCard(
-                        name: module['name'] as String,
-                        description:
-                            module['description'] as String,
-                        icon: module['icon'] as IconData,
+                        module: module,
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  ModuleScreen(
-                                name: module['name'] as String,
-                                description:
-                                    module['description']
-                                        as String,
-                                icon: module['icon'] as IconData,
-                              ),
+                              builder: (_) =>
+                                  ModuleWorkspace(module: module),
                             ),
                           );
                         },
@@ -266,16 +314,14 @@ class HomeScreen extends StatelessWidget {
                   );
                 },
               ),
-
               const SizedBox(height: 25),
               const Center(
                 child: Text(
-                  'GACS V3.5  |  SISTEMA MULTIDISCIPLINARIO',
+                  'GACS V3.5 | SISTEMA MULTIDISCIPLINARIO',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: GacsColors.silver,
                     fontSize: 11,
-                    letterSpacing: 1,
                   ),
                 ),
               ),
@@ -287,18 +333,17 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// TARJETA DE CADA MODULO
+// ======================================================
+// TARJETAS
+// ======================================================
+
 class ModuleCard extends StatelessWidget {
-  final String name;
-  final String description;
-  final IconData icon;
+  final GacsModule module;
   final VoidCallback onTap;
 
   const ModuleCard({
     super.key,
-    required this.name,
-    required this.description,
-    required this.icon,
+    required this.module,
     required this.onTap,
   });
 
@@ -309,10 +354,7 @@ class ModuleCard extends StatelessWidget {
       elevation: 4,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(
-          color: Color(0xFF806B24),
-          width: 1,
-        ),
+        side: const BorderSide(color: Color(0xFF806B24)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -322,14 +364,10 @@ class ModuleCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 43,
-                color: GacsColors.gold,
-              ),
+              Icon(module.icon, size: 43, color: GacsColors.gold),
               const SizedBox(height: 14),
               Text(
-                name,
+                module.name,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: GacsColors.white,
@@ -339,7 +377,7 @@ class ModuleCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                description,
+                module.description,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: GacsColors.silver,
@@ -347,11 +385,7 @@ class ModuleCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              const Icon(
-                Icons.arrow_forward,
-                color: GacsColors.gold,
-                size: 20,
-              ),
+              const Icon(Icons.arrow_forward, color: GacsColors.gold),
             ],
           ),
         ),
@@ -360,17 +394,16 @@ class ModuleCard extends StatelessWidget {
   }
 }
 
-// PANTALLA DE ENTRADA A CADA MODULO
-class ModuleScreen extends StatelessWidget {
-  final String name;
-  final String description;
-  final IconData icon;
+// ======================================================
+// ESPACIO DE TRABAJO DE CADA MODULO
+// ======================================================
 
-  const ModuleScreen({
+class ModuleWorkspace extends StatelessWidget {
+  final GacsModule module;
+
+  const ModuleWorkspace({
     super.key,
-    required this.name,
-    required this.description,
-    required this.icon,
+    required this.module,
   });
 
   @override
@@ -379,11 +412,104 @@ class ModuleScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: GacsColors.dark,
         title: Text(
-          name,
+          module.name,
           style: const TextStyle(
             color: GacsColors.gold,
             fontWeight: FontWeight.bold,
           ),
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Icon(module.icon, size: 75, color: GacsColors.gold),
+            const SizedBox(height: 15),
+            Text(
+              module.name.toUpperCase(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: GacsColors.gold,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              module.description,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: GacsColors.silver),
+            ),
+            const SizedBox(height: 30),
+            const Text(
+              'HERRAMIENTAS DEL MÓDULO',
+              style: TextStyle(
+                color: GacsColors.gold,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...module.tools.map(
+              (tool) => Card(
+                color: GacsColors.dark,
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.settings_suggest,
+                    color: GacsColors.gold,
+                  ),
+                  title: Text(
+                    tool,
+                    style: const TextStyle(color: GacsColors.white),
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios,
+                    color: GacsColors.gold,
+                    size: 17,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ToolScreen(
+                          moduleName: module.name,
+                          toolName: tool,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ======================================================
+// PANTALLA INDIVIDUAL DE HERRAMIENTA
+// ======================================================
+
+class ToolScreen extends StatelessWidget {
+  final String moduleName;
+  final String toolName;
+
+  const ToolScreen({
+    super.key,
+    required this.moduleName,
+    required this.toolName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: GacsColors.dark,
+        title: Text(
+          toolName,
+          style: const TextStyle(color: GacsColors.gold),
         ),
       ),
       body: Center(
@@ -392,38 +518,31 @@ class ModuleScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
+              const Icon(
+                Icons.construction,
+                size: 75,
                 color: GacsColors.gold,
-                size: 85,
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 22),
               Text(
-                name,
+                toolName,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: GacsColors.gold,
-                  fontSize: 27,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                description,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: GacsColors.silver,
-                  fontSize: 16,
-                ),
+                'Módulo: $moduleName',
+                style: const TextStyle(color: GacsColors.silver),
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
               const Text(
-                'Panel de acceso del módulo.',
+                'Esta herramienta está identificada y tiene su propia ruta de acceso. Su función técnica debe implementarse y validarse antes de utilizarla en proyectos reales.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: GacsColors.white,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: GacsColors.white),
               ),
             ],
           ),
