@@ -810,4 +810,175 @@ class InfoPanel extends StatelessWidget {
       ),
     );
   }
+}a
+
+class GacsRecord {
+  final String module;
+  final String tool;
+  final String name;
+  final String details;
+  final DateTime createdAt;
+
+  GacsRecord({
+    required this.module,
+    required this.tool,
+    required this.name,
+    required this.details,
+  }) : createdAt = DateTime.now();
+}
+
+class GacsWorkspaceStore {
+  static final List<GacsRecord> records = [];
+}
+
+class ToolWorkspace extends StatefulWidget {
+  final GacsModule module;
+  final GacsTool tool;
+
+  const ToolWorkspace({
+    super.key,
+    required this.module,
+    required this.tool,
+  });
+
+  @override
+  State<ToolWorkspace> createState() => _ToolWorkspaceState();
+}
+
+class _ToolWorkspaceState extends State<ToolWorkspace> {
+  final nameController = TextEditingController();
+  final detailsController = TextEditingController();
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    detailsController.dispose();
+    super.dispose();
+  }
+
+  void saveRecord() {
+    final name = nameController.text.trim();
+    final details = detailsController.text.trim();
+
+    if (name.isEmpty || details.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Completa el nombre y los datos antes de registrar.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      GacsWorkspaceStore.records.add(
+        GacsRecord(
+          module: widget.module.name,
+          tool: widget.tool.name,
+          name: name,
+          details: details,
+        ),
+      );
+    });
+
+    nameController.clear();
+    detailsController.clear();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Información registrada correctamente.'),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final records = GacsWorkspaceStore.records
+        .where((record) =>
+            record.module == widget.module.name &&
+            record.tool == widget.tool.name)
+        .toList()
+        .reversed
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'ESPACIO DE TRABAJO',
+          style: TextStyle(
+            color: GacsColors.gold,
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 18),
+        TextField(
+          controller: nameController,
+          style: const TextStyle(color: GacsColors.white),
+          decoration: const InputDecoration(
+            labelText: 'Nombre del proyecto o registro',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 15),
+        TextField(
+          controller: detailsController,
+          minLines: 4,
+          maxLines: 8,
+          style: const TextStyle(color: GacsColors.white),
+          decoration: const InputDecoration(
+            labelText: 'Datos, observaciones y especificaciones',
+            alignLabelWithHint: true,
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 18),
+        FilledButton.icon(
+          onPressed: saveRecord,
+          icon: const Icon(Icons.save),
+          label: const Text('REGISTRAR INFORMACIÓN'),
+          style: FilledButton.styleFrom(
+            backgroundColor: GacsColors.gold,
+            foregroundColor: Colors.black,
+            padding: const EdgeInsets.all(16),
+          ),
+        ),
+        const SizedBox(height: 28),
+        const Text(
+          'REGISTROS DE ESTA HERRAMIENTA',
+          style: TextStyle(
+            color: GacsColors.gold,
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (records.isEmpty)
+          const Text(
+            'Todavía no hay registros.',
+            style: TextStyle(color: GacsColors.silver),
+          )
+        else
+          ...records.map(
+            (record) => Card(
+              color: GacsColors.dark,
+              child: ListTile(
+                leading: const Icon(
+                  Icons.description,
+                  color: GacsColors.gold,
+                ),
+                title: Text(
+                  record.name,
+                  style: const TextStyle(color: GacsColors.white),
+                ),
+                subtitle: Text(
+                  record.details,
+                  style: const TextStyle(color: GacsColors.silver),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
