@@ -15,130 +15,132 @@ class _Design3DScreenState extends State<Design3DScreen> {
   static const Color panel = Color(0xFF202020);
 
   final List<Model3D> objects = [];
-  final List<Model3D> history = [];
+  final List<List<Model3D>> undoStack = [];
+  final List<List<Model3D>> redoStack = [];
 
   int? selectedIndex;
+  int nextId = 1;
+
   double rotation = 0.75;
   double zoom = 1.0;
+
   bool showGrid = true;
   bool showDimensions = true;
 
-  int nextId = 1;
+  bool _dragHistorySaved = false;
 
-  void saveHistory() {
-    history.addAll(objects.map((e) => e.copy()));
-    if (history.length > 100) {
-      history.removeRange(0, history.length - 100);
+  void _saveHistory() {
+    undoStack.add(objects.map((e) => e.copy()).toList());
+
+    if (undoStack.length > 100) {
+      undoStack.removeAt(0);
     }
+
+    redoStack.clear();
+  }
+
+  void undo() {
+    if (undoStack.isEmpty) return;
+
+    setState(() {
+      redoStack.add(objects.map((e) => e.copy()).toList());
+
+      final previous = undoStack.removeLast();
+
+      objects
+        ..clear()
+        ..addAll(previous.map((e) => e.copy()));
+
+      selectedIndex = null;
+    });
+  }
+
+  void redo() {
+    if (redoStack.isEmpty) return;
+
+    setState(() {
+      undoStack.add(objects.map((e) => e.copy()).toList());
+
+      final next = redoStack.removeLast();
+
+      objects
+        ..clear()
+        ..addAll(next.map((e) => e.copy()));
+
+      selectedIndex = null;
+    });
   }
 
   void addObject(String type) {
-    saveHistory();
+    final int id = nextId++;
 
-    final Model3D object;
+    double width = 2;
+    double depth = 2;
+    double height = 2;
+    Color color = const Color(0xFFDAA520);
 
     switch (type) {
-      case 'Cubo':
-        object = Model3D(
-          id: nextId++,
-          name: 'Cubo ${nextId - 1}',
-          type: type,
-          x: objects.length * 0.5,
-          y: 0,
-          z: 0,
-          width: 2,
-          depth: 2,
-          height: 2,
-          color: const Color(0xFFDAA520),
-        );
-        break;
-
       case 'Columna':
-        object = Model3D(
-          id: nextId++,
-          name: 'Columna ${nextId - 1}',
-          type: type,
-          x: objects.length * 0.5,
-          y: 0,
-          z: 0,
-          width: 0.5,
-          depth: 0.5,
-          height: 3,
-          color: const Color(0xFF78909C),
-        );
+        width = 0.5;
+        depth = 0.5;
+        height = 3;
+        color = const Color(0xFF78909C);
         break;
 
       case 'Viga':
-        object = Model3D(
-          id: nextId++,
-          name: 'Viga ${nextId - 1}',
-          type: type,
-          x: objects.length * 0.5,
-          y: 0,
-          z: 0,
-          width: 3,
-          depth: 0.4,
-          height: 0.5,
-          color: const Color(0xFFB0BEC5),
-        );
+        width = 3;
+        depth = 0.4;
+        height = 0.5;
+        color = const Color(0xFFB0BEC5);
         break;
 
       case 'Losa':
-        object = Model3D(
-          id: nextId++,
-          name: 'Losa ${nextId - 1}',
-          type: type,
-          x: objects.length * 0.5,
-          y: 0,
-          z: 0,
-          width: 4,
-          depth: 3,
-          height: 0.2,
-          color: const Color(0xFF607D8B),
-        );
+        width = 4;
+        depth = 3;
+        height = 0.2;
+        color = const Color(0xFF607D8B);
         break;
 
       case 'Esfera':
-        object = Model3D(
-          id: nextId++,
-          name: 'Esfera ${nextId - 1}',
-          type: type,
-          x: objects.length * 0.5,
-          y: 0,
-          z: 0,
-          width: 1.5,
-          depth: 1.5,
-          height: 1.5,
-          color: const Color(0xFF42A5F5),
-        );
+        width = 1.5;
+        depth = 1.5;
+        height = 1.5;
+        color = const Color(0xFF42A5F5);
+        break;
+
+      case 'Cubo':
         break;
 
       default:
         return;
     }
 
+    _saveHistory();
+
     setState(() {
-      objects.add(object);
+      objects.add(
+        Model3D(
+          id: id,
+          name: '$type $id',
+          type: type,
+          x: objects.length * 0.5,
+          y: 0,
+          z: 0,
+          width: width,
+          depth: depth,
+          height: height,
+          color: color,
+        ),
+      );
+
       selectedIndex = objects.length - 1;
     });
   }
 
-  void undo() {
-    if (history.isEmpty) return;
-
-    setState(() {
-      objects
-        ..clear()
-        ..addAll(history);
-      history.clear();
-      selectedIndex = objects.isEmpty ? null : objects.length - 1;
-    });
-  }
-
   void deleteSelected() {
-    if (selectedIndex == null) return;
+    if (!_validSelection) return;
 
-    saveHistory();
+    _saveHistory();
 
     setState(() {
       objects.removeAt(selectedIndex!);
@@ -149,7 +151,7 @@ class _Design3DScreenState extends State<Design3DScreen> {
   void clearScene() {
     if (objects.isEmpty) return;
 
-    saveHistory();
+    _saveHistory();
 
     setState(() {
       objects.clear();
@@ -157,18 +159,43 @@ class _Design3DScreenState extends State<Design3DScreen> {
     });
   }
 
-  void changeColor(Color color) {
-    if (selectedIndex == null) return;
+  void duplicateSelected() {
+    if (!_validSelection) return;
 
-    saveHistory();
+    _saveHistory();
+
+    final original = objects[selectedIndex!];
+    final id = nextId++;
+
+    final copy = original.copy()
+      ..id = id
+      ..name = '${original.type} $id'
+      ..x += 0.5
+      ..y += 0.5;
+
+    setState(() {
+      objects.add(copy);
+      selectedIndex = objects.length - 1;
+    });
+  }
+
+  void changeColor(Color color) {
+    if (!_validSelection) return;
+
+    _saveHistory();
 
     setState(() {
       objects[selectedIndex!].color = color;
     });
   }
 
+  bool get _validSelection =>
+      selectedIndex != null &&
+      selectedIndex! >= 0 &&
+      selectedIndex! < objects.length;
+
   Future<void> editSelected() async {
-    if (selectedIndex == null) return;
+    if (!_validSelection) return;
 
     final object = objects[selectedIndex!];
 
@@ -179,68 +206,111 @@ class _Design3DScreenState extends State<Design3DScreen> {
     final heightController =
         TextEditingController(text: object.height.toString());
 
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: panel,
-        title: const Text(
-          'Dimensiones del objeto',
-          style: TextStyle(color: gold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            dimensionField(widthController, 'Ancho (m)'),
-            dimensionField(depthController, 'Profundidad (m)'),
-            dimensionField(heightController, 'Altura (m)'),
+    final xController = TextEditingController(text: object.x.toString());
+    final yController = TextEditingController(text: object.y.toString());
+    final zController = TextEditingController(text: object.z.toString());
+
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: panel,
+          title: const Text(
+            'Propiedades del objeto',
+            style: TextStyle(color: gold),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _dimensionField(widthController, 'Ancho (m)'),
+                _dimensionField(depthController, 'Profundidad (m)'),
+                _dimensionField(heightController, 'Altura (m)'),
+                const Divider(color: Colors.white24),
+                _dimensionField(xController, 'Posición X (m)'),
+                _dimensionField(yController, 'Posición Y (m)'),
+                _dimensionField(zController, 'Posición Z (m)'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text(
+                'Cancelar',
+                style: TextStyle(color: Colors.white70),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Guardar'),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
+      );
 
-    if (result == true) {
-      final w = double.tryParse(widthController.text.replaceAll(',', '.'));
-      final d = double.tryParse(depthController.text.replaceAll(',', '.'));
-      final h = double.tryParse(heightController.text.replaceAll(',', '.'));
+      if (result != true || !mounted) return;
 
-      if (w == null || d == null || h == null ||
-          w <= 0 || d <= 0 || h <= 0) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Dimensiones no válidas.')),
-          );
-        }
-      } else {
-        saveHistory();
-        setState(() {
-          object.width = w;
-          object.depth = d;
-          object.height = h;
-        });
+      double? parse(TextEditingController controller) {
+        return double.tryParse(controller.text.trim().replaceAll(',', '.'));
       }
-    }
 
-    widthController.dispose();
-    depthController.dispose();
-    heightController.dispose();
+      final w = parse(widthController);
+      final d = parse(depthController);
+      final h = parse(heightController);
+      final x = parse(xController);
+      final y = parse(yController);
+      final z = parse(zController);
+
+      if (w == null ||
+          d == null ||
+          h == null ||
+          x == null ||
+          y == null ||
+          z == null ||
+          w <= 0 ||
+          d <= 0 ||
+          h <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Verifica las dimensiones y coordenadas.'),
+          ),
+        );
+        return;
+      }
+
+      _saveHistory();
+
+      setState(() {
+        object.width = w;
+        object.depth = d;
+        object.height = h;
+        object.x = x;
+        object.y = y;
+        object.z = z;
+      });
+    } finally {
+      widthController.dispose();
+      depthController.dispose();
+      heightController.dispose();
+      xController.dispose();
+      yController.dispose();
+      zController.dispose();
+    }
   }
 
-  Widget dimensionField(TextEditingController controller, String label) {
+  Widget _dimensionField(
+    TextEditingController controller,
+    String label,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: TextField(
         controller: controller,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           labelText: label,
@@ -253,29 +323,59 @@ class _Design3DScreenState extends State<Design3DScreen> {
     );
   }
 
-  void moveSelected(Offset delta) {
-    if (selectedIndex == null) return;
+  void _selectAt(Offset position, Size size) {
+    final center = Offset(size.width / 2, size.height * 0.53);
 
-    final object = objects[selectedIndex!];
+    int? found;
 
-    // Movimiento aproximado sobre el plano horizontal isométrico.
+    for (int i = objects.length - 1; i >= 0; i--) {
+      final object = objects[i];
+
+      final bounds = projectBounds(
+        object,
+        center,
+        rotation,
+        45 * zoom,
+      );
+
+      if (bounds.inflate(12).contains(position)) {
+        found = i;
+        break;
+      }
+    }
+
+    setState(() {
+      selectedIndex = found;
+      _dragHistorySaved = false;
+    });
+  }
+
+  void _moveSelected(Offset delta) {
+    if (!_validSelection) return;
+
+    if (!_dragHistorySaved) {
+      _saveHistory();
+      _dragHistorySaved = true;
+    }
+
     final factor = 0.025 / zoom;
     final dx = delta.dx * factor;
     final dy = delta.dy * factor;
 
     setState(() {
+      final object = objects[selectedIndex!];
       object.x += (dx + dy) / 2;
       object.y += (dy - dx) / 2;
     });
   }
 
-  Widget toolButton(
+  Widget _toolButton(
     String title,
     IconData icon,
     VoidCallback action,
   ) {
     return SizedBox(
-      width: 105,
+      width: 100,
       child: ElevatedButton(
         onPressed: action,
         style: ElevatedButton.styleFrom(
@@ -287,14 +387,17 @@ class _Design3DScreenState extends State<Design3DScreen> {
           children: [
             Icon(icon),
             const SizedBox(height: 4),
-            Text(title, style: const TextStyle(fontSize: 11)),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 11),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget colorButton(Color color) {
+  Widget _colorButton(Color color) {
     return GestureDetector(
       onTap: () => changeColor(color),
       child: Container(
@@ -312,8 +415,7 @@ class _Design3DScreenState extends State<Design3DScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selected = selectedIndex != null &&
-            selectedIndex! < objects.length
+    final selected = _validSelection
         ? objects[selectedIndex!]
         : null;
 
@@ -329,8 +431,13 @@ class _Design3DScreenState extends State<Design3DScreen> {
         actions: [
           IconButton(
             tooltip: 'Deshacer',
-            onPressed: history.isEmpty ? null : undo,
+            onPressed: undoStack.isEmpty ? null : undo,
             icon: const Icon(Icons.undo),
+          ),
+          IconButton(
+            tooltip: 'Rehacer',
+            onPressed: redoStack.isEmpty ? null : redo,
+            icon: const Icon(Icons.redo),
           ),
           IconButton(
             tooltip: 'Limpiar escena',
@@ -354,34 +461,33 @@ class _Design3DScreenState extends State<Design3DScreen> {
               ),
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(8),
             child: Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                toolButton(
+                _toolButton(
                   'Cubo',
                   Icons.view_in_ar,
                   () => addObject('Cubo'),
                 ),
-                toolButton(
+                _toolButton(
                   'Columna',
                   Icons.view_column,
                   () => addObject('Columna'),
                 ),
-                toolButton(
+                _toolButton(
                   'Viga',
                   Icons.horizontal_rule,
                   () => addObject('Viga'),
                 ),
-                toolButton(
+                _toolButton(
                   'Losa',
                   Icons.grid_on,
                   () => addObject('Losa'),
                 ),
-                toolButton(
+                _toolButton(
                   'Esfera',
                   Icons.circle,
                   () => addObject('Esfera'),
@@ -389,44 +495,58 @@ class _Design3DScreenState extends State<Design3DScreen> {
               ],
             ),
           ),
-
           Expanded(
             child: Container(
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: const Color(0xFF171717),
-                border: Border.all(color: gold, width: 1),
+                border: Border.all(color: gold),
                 borderRadius: BorderRadius.circular(12),
               ),
               clipBehavior: Clip.antiAlias,
-              child: GestureDetector(
-                onTapDown: (details) {
-                  final index = _findObject(
-                    details.localPosition,
-                    MediaQuery.of(context).size,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final canvasSize = Size(
+                    constraints.maxWidth,
+                    constraints.maxHeight,
                   );
-                  setState(() => selectedIndex = index);
+
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (details) {
+                      _selectAt(
+                        details.localPosition,
+                        canvasSize,
+                      );
+                    },
+                    onPanStart: (details) {
+                      _selectAt(
+                        details.localPosition,
+                        canvasSize,
+                      );
+                    },
+                    onPanUpdate: (details) {
+                      _moveSelected(details.delta);
+                    },
+                    onPanEnd: (_) {
+                      _dragHistorySaved = false;
+                    },
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: ScenePainter(
+                        objects: objects,
+                        selectedIndex: selectedIndex,
+                        rotation: rotation,
+                        zoom: zoom,
+                        showGrid: showGrid,
+                        showDimensions: showDimensions,
+                      ),
+                    ),
+                  );
                 },
-                onPanUpdate: (details) {
-                  if (selectedIndex != null) {
-                    moveSelected(details.delta);
-                  }
-                },
-                child: CustomPaint(
-                  painter: ScenePainter(
-                    objects: objects,
-                    selectedIndex: selectedIndex,
-                    rotation: rotation,
-                    zoom: zoom,
-                    showGrid: showGrid,
-                    showDimensions: showDimensions,
-                  ),
-                  child: const SizedBox.expand(),
-                ),
               ),
             ),
           ),
-
           if (selected != null)
             Container(
               width: double.infinity,
@@ -443,9 +563,17 @@ class _Design3DScreenState extends State<Design3DScreen> {
                     ),
                   ),
                   Text(
-                    'Ancho: ${selected.width} m | '
-                    'Profundidad: ${selected.depth} m | '
-                    'Altura: ${selected.height} m',
+                    'Dimensiones: ${selected.width} × '
+                    '${selected.depth} × ${selected.height} m',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                    ),
+                  ),
+                  Text(
+                    'Posición: X ${selected.x.toStringAsFixed(2)} | '
+                    'Y ${selected.y.toStringAsFixed(2)} | '
+                    'Z ${selected.z.toStringAsFixed(2)} m',
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
@@ -455,20 +583,26 @@ class _Design3DScreenState extends State<Design3DScreen> {
                     spacing: 5,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      colorButton(const Color(0xFFDAA520)),
-                      colorButton(const Color(0xFF42A5F5)),
-                      colorButton(const Color(0xFFEF5350)),
-                      colorButton(const Color(0xFF66BB6A)),
-                      colorButton(const Color(0xFFB0BEC5)),
+                      _colorButton(const Color(0xFFDAA520)),
+                      _colorButton(const Color(0xFF42A5F5)),
+                      _colorButton(const Color(0xFFEF5350)),
+                      _colorButton(const Color(0xFF66BB6A)),
+                      _colorButton(const Color(0xFFB0BEC5)),
                       TextButton.icon(
                         onPressed: editSelected,
                         icon: const Icon(Icons.edit, color: gold),
                         label: const Text(
-                          'Dimensiones',
+                          'Editar',
                           style: TextStyle(color: gold),
                         ),
                       ),
                       IconButton(
+                        tooltip: 'Duplicar',
+                        onPressed: duplicateSelected,
+                        icon: const Icon(Icons.copy, color: gold),
+                      ),
+                      IconButton(
+                        tooltip: 'Eliminar',
                         onPressed: deleteSelected,
                         icon: const Icon(
                           Icons.delete,
@@ -480,10 +614,12 @@ class _Design3DScreenState extends State<Design3DScreen> {
                 ],
               ),
             ),
-
           Container(
             color: Colors.black,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
             child: Column(
               children: [
                 Row(
@@ -499,7 +635,9 @@ class _Design3DScreenState extends State<Design3DScreen> {
                         min: 0,
                         max: 6.28,
                         activeColor: gold,
-                        onChanged: (v) => setState(() => rotation = v),
+                        onChanged: (v) {
+                          setState(() => rotation = v);
+                        },
                       ),
                     ),
                   ],
@@ -517,7 +655,9 @@ class _Design3DScreenState extends State<Design3DScreen> {
                         min: 0.4,
                         max: 2.5,
                         activeColor: gold,
-                        onChanged: (v) => setState(() => zoom = v),
+                        onChanged: (v) {
+                          setState(() => zoom = v);
+                        },
                       ),
                     ),
                   ],
@@ -534,7 +674,9 @@ class _Design3DScreenState extends State<Design3DScreen> {
                         ),
                         value: showGrid,
                         activeThumbColor: gold,
-                        onChanged: (v) => setState(() => showGrid = v),
+                        onChanged: (v) {
+                          setState(() => showGrid = v);
+                        },
                       ),
                     ),
                     Expanded(
@@ -547,8 +689,9 @@ class _Design3DScreenState extends State<Design3DScreen> {
                         ),
                         value: showDimensions,
                         activeThumbColor: gold,
-                        onChanged: (v) =>
-                            setState(() => showDimensions = v),
+                        onChanged: (v) {
+                          setState(() => showDimensions = v);
+                        },
                       ),
                     ),
                   ],
@@ -560,28 +703,10 @@ class _Design3DScreenState extends State<Design3DScreen> {
       ),
     );
   }
-
-  int? _findObject(Offset position, Size screenSize) {
-    final size = screenSize;
-    final center = Offset(size.width / 2, size.height / 2);
-
-    for (int i = objects.length - 1; i >= 0; i--) {
-      final bounds = projectBounds(
-        objects[i],
-        center,
-        rotation,
-        zoom * 45,
-      );
-
-      if (bounds.inflate(12).contains(position)) return i;
-    }
-
-    return null;
-  }
 }
 
 class Model3D {
-  final int id;
+  int id;
   String name;
   String type;
   double x;
@@ -668,6 +793,7 @@ Rect projectBounds(
   double scale,
 ) {
   final points = objectVertices(object, center, angle, scale);
+
   double minX = points.first.dx;
   double maxX = points.first.dx;
   double minY = points.first.dy;
@@ -702,34 +828,49 @@ class ScenePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * 0.53);
-    final scale = 45.0 * zoom;
+    final center = Offset(
+      size.width / 2,
+      size.height * 0.53,
+    );
 
-    final backgroundPaint = Paint()
-      ..color = const Color(0xFF171717);
+    final scale = 45.0 * zoom;
 
     canvas.drawRect(
       Offset.zero & size,
-      backgroundPaint,
+      Paint()..color = const Color(0xFF171717),
     );
 
     if (showGrid) {
-      _drawGrid(canvas, size, center, scale);
+      _drawGrid(canvas, center, scale);
     }
 
     final sorted = List<Model3D>.from(objects)
-      ..sort((a, b) =>
-          (a.x + a.y).compareTo(b.x + b.y));
+      ..sort((a, b) {
+        final da = a.x + a.y + a.z * 0.001;
+        final db = b.x + b.y + b.z * 0.001;
+        return da.compareTo(db);
+      });
 
     for (final object in sorted) {
       final index = objects.indexOf(object);
-      _drawObject(
-        canvas,
-        object,
-        center,
-        scale,
-        index == selectedIndex,
-      );
+
+      if (object.type == 'Esfera') {
+        _drawSphere(
+          canvas,
+          object,
+          center,
+          scale,
+          index == selectedIndex,
+        );
+      } else {
+        _drawPrism(
+          canvas,
+          object,
+          center,
+          scale,
+          index == selectedIndex,
+        );
+      }
     }
 
     if (objects.isEmpty) {
@@ -756,7 +897,6 @@ class ScenePainter extends CustomPainter {
 
   void _drawGrid(
     Canvas canvas,
-    Size size,
     Offset center,
     double scale,
   ) {
@@ -775,6 +915,7 @@ class ScenePainter extends CustomPainter {
         rotation,
         scale,
       );
+
       final b = projectPoint(
         range.toDouble(),
         i.toDouble(),
@@ -783,6 +924,7 @@ class ScenePainter extends CustomPainter {
         rotation,
         scale,
       );
+
       final c = projectPoint(
         i.toDouble(),
         -range.toDouble(),
@@ -791,6 +933,7 @@ class ScenePainter extends CustomPainter {
         rotation,
         scale,
       );
+
       final d = projectPoint(
         i.toDouble(),
         range.toDouble(),
@@ -805,14 +948,19 @@ class ScenePainter extends CustomPainter {
     }
   }
 
-  void _drawObject(
+  void _drawPrism(
     Canvas canvas,
     Model3D object,
     Offset center,
     double scale,
     bool selected,
   ) {
-    final p = objectVertices(object, center, rotation, scale);
+    final p = objectVertices(
+      object,
+      center,
+      rotation,
+      scale,
+    );
 
     final top = [p[4], p[5], p[6], p[7]];
     final left = [p[0], p[1], p[5], p[4]];
@@ -824,35 +972,125 @@ class ScenePainter extends CustomPainter {
       ..strokeWidth = selected ? 2.5 : 1;
 
     final topPaint = Paint()
-      ..color = Color.lerp(object.color, Colors.white, 0.28)!;
+      ..color = Color.lerp(
+        object.color,
+        Colors.white,
+        0.28,
+      )!;
 
     final leftPaint = Paint()
-      ..color = Color.lerp(object.color, Colors.black, 0.18)!;
+      ..color = Color.lerp(
+        object.color,
+        Colors.black,
+        0.18,
+      )!;
 
     final rightPaint = Paint()
-      ..color = Color.lerp(object.color, Colors.black, 0.38)!;
+      ..color = Color.lerp(
+        object.color,
+        Colors.black,
+        0.38,
+      )!;
 
     _polygon(canvas, left, leftPaint, edge);
     _polygon(canvas, right, rightPaint, edge);
     _polygon(canvas, top, topPaint, edge);
 
     if (showDimensions) {
-      final text = TextPainter(
-        text: TextSpan(
-          text: '${object.name}\n'
-              '${object.width} × ${object.depth} × ${object.height} m',
-          style: TextStyle(
-            color: selected ? Colors.white : Colors.white70,
-            fontSize: 9,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: 150);
-
-      final anchor = p[4] + Offset(0, -text.height - 5);
-      text.paint(canvas, anchor);
+      _drawLabel(
+        canvas,
+        object,
+        p[4],
+        selected,
+      );
     }
+  }
+
+  void _drawSphere(
+    Canvas canvas,
+    Model3D object,
+    Offset center,
+    double scale,
+    bool selected,
+  ) {
+    final sphereCenter = projectPoint(
+      object.x + object.width / 2,
+      object.y + object.depth / 2,
+      object.z + object.height / 2,
+      center,
+      rotation,
+      scale,
+    );
+
+    final radius = object.width * scale * 0.5;
+
+    final spherePaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.35, -0.4),
+        colors: [
+          Color.lerp(object.color, Colors.white, 0.55)!,
+          object.color,
+          Color.lerp(object.color, Colors.black, 0.45)!,
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center: sphereCenter,
+          radius: radius,
+        ),
+      );
+
+    canvas.drawCircle(
+      sphereCenter,
+      radius,
+      spherePaint,
+    );
+
+    if (selected) {
+      canvas.drawCircle(
+        sphereCenter,
+        radius + 2,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+
+    if (showDimensions) {
+      _drawLabel(
+        canvas,
+        object,
+        sphereCenter + Offset(0, -radius - 5),
+        selected,
+      );
+    }
+  }
+
+  void _drawLabel(
+    Canvas canvas,
+    Model3D object,
+    Offset anchor,
+    bool selected,
+  ) {
+    final text = TextPainter(
+      text: TextSpan(
+        text: '${object.name}\n'
+            '${object.width.toStringAsFixed(2)} × '
+            '${object.depth.toStringAsFixed(2)} × '
+            '${object.height.toStringAsFixed(2)} m',
+        style: TextStyle(
+          color: selected ? Colors.white : Colors.white70,
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: 150);
+
+    text.paint(
+      canvas,
+      anchor + Offset(0, -text.height),
+    );
   }
 
   void _polygon(
@@ -861,13 +1099,15 @@ class ScenePainter extends CustomPainter {
     Paint fill,
     Paint edge,
   ) {
-    final path = Path()..moveTo(points[0].dx, points[0].dy);
+    final path = Path()
+      ..moveTo(points[0].dx, points[0].dy);
 
     for (int i = 1; i < points.length; i++) {
       path.lineTo(points[i].dx, points[i].dy);
     }
 
     path.close();
+
     canvas.drawPath(path, fill);
     canvas.drawPath(path, edge);
   }
