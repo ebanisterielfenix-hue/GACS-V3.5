@@ -6,10 +6,6 @@ void main() {
   runApp(const GacsApp());
 }
 
-// ======================================================
-// CONFIGURACIÓN GENERAL
-// ======================================================
-
 class GacsColors {
   static const black = Color(0xFF101010);
   static const dark = Color(0xFF1B1B1B);
@@ -17,6 +13,135 @@ class GacsColors {
   static const silver = Color(0xFFC0C0C0);
   static const white = Colors.white;
 }
+
+class GacsTool {
+  final String id;
+  final String name;
+  final String description;
+  final IconData icon;
+
+  const GacsTool(
+    this.id,
+    this.name,
+    this.description,
+    this.icon,
+  );
+}
+
+class GacsModule {
+  final String name;
+  final String description;
+  final IconData icon;
+  final List<GacsTool> tools;
+
+  const GacsModule({
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.tools,
+  });
+}
+
+const List<GacsModule> modules = [
+  GacsModule(
+    name: 'Arquitectura',
+    description: 'Diseño y planos arquitectónicos',
+    icon: Icons.architecture,
+    tools: [
+      GacsTool('planos', 'Planos arquitectónicos',
+          'Registro y planificación de planos.', Icons.map),
+      GacsTool('distribucion', 'Distribución de espacios',
+          'Organización de ambientes.', Icons.grid_view),
+      GacsTool('fachadas', 'Diseño de fachadas',
+          'Registro de diseño de fachadas.', Icons.house),
+      GacsTool('areas', 'Calculadora de áreas',
+          'Cálculo de superficies.', Icons.calculate),
+      GacsTool('aberturas', 'Puertas y ventanas',
+          'Registro de dimensiones.', Icons.door_front_door),
+      GacsTool('presupuesto', 'Presupuesto arquitectónico',
+          'Estimación de cantidades y costos.', Icons.request_quote),
+    ],
+  ),
+  GacsModule(
+    name: 'Ingeniería',
+    description: 'Cálculo y diseño de ingeniería',
+    icon: Icons.engineering,
+    tools: [
+      GacsTool('estructura', 'Ingeniería estructural',
+          'Cálculos preliminares de elementos.', Icons.account_tree),
+      GacsTool('suelos', 'Mecánica de suelos',
+          'Registro de datos geotécnicos.', Icons.landscape),
+      GacsTool('electricidad', 'Instalaciones eléctricas',
+          'Registro de circuitos y cargas.', Icons.electrical_services),
+      GacsTool('hidraulica', 'Instalaciones hidráulicas',
+          'Cálculo de volúmenes y redes.', Icons.water_drop),
+      GacsTool('unidades', 'Conversor de unidades',
+          'Conversión de medidas técnicas.', Icons.swap_horiz),
+    ],
+  ),
+  GacsModule(
+    name: 'Diseño 3D',
+    description: 'Modelado y visualización 3D',
+    icon: Icons.view_in_ar,
+    tools: [
+      GacsTool('modelado', 'Modelado 3D',
+          'Ficha de dimensiones para modelos.', Icons.view_in_ar),
+      GacsTool('visualizacion', 'Visualización de proyectos',
+          'Organización de proyectos visuales.', Icons.visibility),
+      GacsTool('interiores', 'Diseño de interiores',
+          'Planificación de ambientes.', Icons.chair),
+      GacsTool('mobiliario', 'Diseño de mobiliario',
+          'Dimensiones y especificaciones de muebles.', Icons.weekend),
+    ],
+  ),
+  GacsModule(
+    name: 'Multimedia',
+    description: 'Edición y creación multimedia',
+    icon: Icons.movie_creation,
+    tools: [
+      GacsTool('imagenes', 'Edición de imágenes',
+          'Registro de trabajos de imagen.', Icons.image),
+      GacsTool('video', 'Edición de video',
+          'Planificación de proyectos audiovisuales.', Icons.video_library),
+      GacsTool('grafico', 'Diseño gráfico',
+          'Registro de diseños gráficos.', Icons.palette),
+      GacsTool('exportacion', 'Exportación multimedia',
+          'Preparación de entregables.', Icons.file_upload),
+    ],
+  ),
+  GacsModule(
+    name: 'Herramientas',
+    description: 'Herramientas de trabajo',
+    icon: Icons.build,
+    tools: [
+      GacsTool('calculadora', 'Calculadora',
+          'Operaciones matemáticas básicas.', Icons.calculate),
+      GacsTool('conversor', 'Conversor de medidas',
+          'Conversión de medidas técnicas.', Icons.straighten),
+      GacsTool('gestion', 'Gestión de proyectos',
+          'Registro de proyectos y actividades.', Icons.folder),
+      GacsTool('costos', 'Presupuestos',
+          'Cálculo de costos y cantidades.', Icons.receipt_long),
+    ],
+  ),
+  GacsModule(
+    name: 'Inteligencia Artificial',
+    description: 'Asistencia inteligente GACS',
+    icon: Icons.smart_toy,
+    tools: [
+      GacsTool('ia_arquitectura', 'Asistente de arquitectura',
+          'Ayuda para consultas arquitectónicas.', Icons.auto_awesome),
+      GacsTool('ia_ingenieria', 'Asistente de ingeniería',
+          'Ayuda para consultas técnicas.', Icons.auto_awesome),
+      GacsTool('ia_construccion', 'Asistente de construcción',
+          'Ayuda para planificación de obras.', Icons.auto_awesome),
+      GacsTool('ia_diseno', 'Asistente de diseño',
+          'Ayuda para ideas y especificaciones.', Icons.auto_awesome),
+      GacsTool('ia_analisis', 'Análisis de proyectos',
+          'Revisión organizada de información.', Icons.analytics),
+    ],
+  ),
+];
 
 class GacsApp extends StatelessWidget {
   const GacsApp({super.key});
@@ -41,230 +166,6 @@ class GacsApp extends StatelessWidget {
   }
 }
 
-// ======================================================
-// MODELOS DE DATOS
-// ======================================================
-
-class GacsTool {
-  final String name;
-  final String description;
-  final IconData icon;
-  final String type;
-
-  const GacsTool({
-    required this.name,
-    required this.description,
-    required this.icon,
-    this.type = 'workspace',
-  });
-}
-
-class GacsModule {
-  final String name;
-  final String description;
-  final IconData icon;
-  final List<GacsTool> tools;
-
-  const GacsModule({
-    required this.name,
-    required this.description,
-    required this.icon,
-    required this.tools,
-  });
-}
-
-// ======================================================
-// CATÁLOGO DE LOS SEIS MÓDULOS
-// ======================================================
-
-const List<GacsModule> gacsModules = [
-  GacsModule(
-    name: 'Arquitectura',
-    description: 'Diseño y planos arquitectónicos',
-    icon: Icons.architecture,
-    tools: [
-      GacsTool(
-        name: 'Proyectos arquitectónicos',
-        description: 'Organización de proyectos y documentación.',
-        icon: Icons.map,
-      ),
-      GacsTool(
-        name: 'Calculadora de áreas',
-        description: 'Cálculo de superficies rectangulares.',
-        icon: Icons.calculate,
-        type: 'area',
-      ),
-      GacsTool(
-        name: 'Diseño de espacios',
-        description: 'Planificación de habitaciones y ambientes.',
-        icon: Icons.grid_view,
-      ),
-      GacsTool(
-        name: 'Puertas y ventanas',
-        description: 'Registro de dimensiones y especificaciones.',
-        icon: Icons.door_front_door,
-      ),
-      GacsTool(
-        name: 'Ficha técnica',
-        description: 'Registro de datos técnicos del proyecto.',
-        icon: Icons.assignment,
-      ),
-    ],
-  ),
-  GacsModule(
-    name: 'Ingeniería',
-    description: 'Cálculo y diseño de ingeniería',
-    icon: Icons.engineering,
-    tools: [
-      GacsTool(
-        name: 'Ingeniería estructural',
-        description: 'Registro y revisión de información estructural.',
-        icon: Icons.account_tree,
-      ),
-      GacsTool(
-        name: 'Mecánica de suelos',
-        description: 'Registro de datos geotécnicos.',
-        icon: Icons.landscape,
-      ),
-      GacsTool(
-        name: 'Instalaciones eléctricas',
-        description: 'Documentación de instalaciones eléctricas.',
-        icon: Icons.electrical_services,
-      ),
-      GacsTool(
-        name: 'Instalaciones hidráulicas',
-        description: 'Documentación de redes hidráulicas.',
-        icon: Icons.water_drop,
-      ),
-      GacsTool(
-        name: 'Conversor de unidades',
-        description: 'Conversión de unidades técnicas.',
-        icon: Icons.swap_horiz,
-        type: 'converter',
-      ),
-    ],
-  ),
-  GacsModule(
-    name: 'Diseño 3D',
-    description: 'Modelado y visualización 3D',
-    icon: Icons.view_in_ar,
-    tools: [
-      GacsTool(
-        name: 'Modelado 3D',
-        description: 'Espacio de trabajo para modelos tridimensionales.',
-        icon: Icons.view_in_ar,
-      ),
-      GacsTool(
-        name: 'Visualización de proyectos',
-        description: 'Organización y revisión de proyectos visuales.',
-        icon: Icons.visibility,
-      ),
-      GacsTool(
-        name: 'Diseño de interiores',
-        description: 'Planificación de ambientes interiores.',
-        icon: Icons.chair,
-      ),
-      GacsTool(
-        name: 'Diseño de mobiliario',
-        description: 'Diseño y documentación de muebles.',
-        icon: Icons.weekend,
-      ),
-    ],
-  ),
-  GacsModule(
-    name: 'Multimedia',
-    description: 'Edición y creación multimedia',
-    icon: Icons.movie_creation,
-    tools: [
-      GacsTool(
-        name: 'Edición de imágenes',
-        description: 'Espacio de organización de imágenes.',
-        icon: Icons.image,
-      ),
-      GacsTool(
-        name: 'Edición de video',
-        description: 'Organización de proyectos audiovisuales.',
-        icon: Icons.video_library,
-      ),
-      GacsTool(
-        name: 'Diseño gráfico',
-        description: 'Documentación de diseños gráficos.',
-        icon: Icons.palette,
-      ),
-      GacsTool(
-        name: 'Exportación multimedia',
-        description: 'Registro de archivos para exportación.',
-        icon: Icons.file_upload,
-      ),
-    ],
-  ),
-  GacsModule(
-    name: 'Herramientas',
-    description: 'Herramientas de trabajo',
-    icon: Icons.build,
-    tools: [
-      GacsTool(
-        name: 'Calculadora',
-        description: 'Operaciones matemáticas básicas.',
-        icon: Icons.calculate,
-        type: 'calculator',
-      ),
-      GacsTool(
-        name: 'Conversor de medidas',
-        description: 'Conversión de medidas técnicas.',
-        icon: Icons.straighten,
-        type: 'converter',
-      ),
-      GacsTool(
-        name: 'Gestión de proyectos',
-        description: 'Organización de actividades y proyectos.',
-        icon: Icons.folder,
-      ),
-      GacsTool(
-        name: 'Presupuestos',
-        description: 'Registro de partidas y costos.',
-        icon: Icons.receipt_long,
-      ),
-    ],
-  ),
-  GacsModule(
-    name: 'Inteligencia Artificial',
-    description: 'Asistencia inteligente GACS',
-    icon: Icons.smart_toy,
-    tools: [
-      GacsTool(
-        name: 'Asistente de arquitectura',
-        description: 'Espacio para consultas arquitectónicas.',
-        icon: Icons.auto_awesome,
-      ),
-      GacsTool(
-        name: 'Asistente de ingeniería',
-        description: 'Espacio para consultas técnicas.',
-        icon: Icons.auto_awesome,
-      ),
-      GacsTool(
-        name: 'Asistente de construcción',
-        description: 'Planificación y documentación de obra.',
-        icon: Icons.auto_awesome,
-      ),
-      GacsTool(
-        name: 'Asistente de diseño',
-        description: 'Organización de ideas de diseño.',
-        icon: Icons.auto_awesome,
-      ),
-      GacsTool(
-        name: 'Análisis de proyectos',
-        description: 'Registro de análisis y observaciones.',
-        icon: Icons.analytics,
-      ),
-    ],
-  ),
-];
-
-// ======================================================
-// PANEL PRINCIPAL
-// ======================================================
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -283,10 +184,8 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
-              Icons.info_outline,
-              color: GacsColors.gold,
-            ),
+            icon: const Icon(Icons.info_outline,
+                color: GacsColors.gold),
             onPressed: () {
               showAboutDialog(
                 context: context,
@@ -302,104 +201,107 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 650 ? 3 : 2;
+            final columns = constraints.maxWidth >= 700 ? 3 : 2;
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'PANEL PRINCIPAL',
-                    style: TextStyle(
-                      color: GacsColors.gold,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
+            return CustomScrollView(
+              slivers: [
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(18, 25, 18, 18),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PANEL PRINCIPAL',
+                          style: TextStyle(
+                            color: GacsColors.gold,
+                            fontSize: 25,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Selecciona el módulo de trabajo',
+                          style: TextStyle(color: GacsColors.silver),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Selecciona el módulo de trabajo',
-                    style: TextStyle(color: GacsColors.silver),
-                  ),
-                  const SizedBox(height: 24),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics:
-                        const NeverScrollableScrollPhysics(),
-                    itemCount: gacsModules.length,
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  sliver: SliverGrid(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final module = modules[index];
+                        return Card(
+                          color: GacsColors.dark,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(17),
+                            side: const BorderSide(
+                              color: Color(0xFF806B24),
+                            ),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(17),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      ModuleScreen(module: module),
+                                ),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(module.icon,
+                                      color: GacsColors.gold, size: 42),
+                                  const SizedBox(height: 13),
+                                  Text(
+                                    module.name,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: GacsColors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    module.description,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: GacsColors.silver,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const Icon(Icons.arrow_forward,
+                                      color: GacsColors.gold),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      childCount: modules.length,
+                    ),
                     gridDelegate:
                         SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
-                      childAspectRatio: 0.82,
+                      childAspectRatio: 0.88,
                     ),
-                    itemBuilder: (context, index) {
-                      final module = gacsModules[index];
-
-                      return Card(
-                        color: GacsColors.dark,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          side: const BorderSide(
-                            color: Color(0xFF806B24),
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    ModuleDetailScreen(module: module),
-                              ),
-                            );
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  module.icon,
-                                  color: GacsColors.gold,
-                                  size: 43,
-                                ),
-                                const SizedBox(height: 14),
-                                Text(
-                                  module.name,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: GacsColors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  module.description,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: GacsColors.silver,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Icon(
-                                  Icons.arrow_forward,
-                                  color: GacsColors.gold,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
                   ),
-                  const SizedBox(height: 25),
-                  const Center(
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
                     child: Text(
                       'GACS V3.5 | SISTEMA MULTIDISCIPLINARIO',
                       textAlign: TextAlign.center,
@@ -409,8 +311,8 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             );
           },
         ),
@@ -419,26 +321,17 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// ======================================================
-// PANTALLA DE HERRAMIENTAS DE CADA MÓDULO
-// ======================================================
-
-class ModuleDetailScreen extends StatelessWidget {
+class ModuleScreen extends StatelessWidget {
   final GacsModule module;
 
-  const ModuleDetailScreen({
-    super.key,
-    required this.module,
-  });
+  const ModuleScreen({super.key, required this.module});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          module.name,
-          style: const TextStyle(color: GacsColors.gold),
-        ),
+        title: Text(module.name,
+            style: const TextStyle(color: GacsColors.gold)),
         backgroundColor: GacsColors.dark,
       ),
       body: ListView(
@@ -448,8 +341,8 @@ class ModuleDetailScreen extends StatelessWidget {
             'HERRAMIENTAS DE ${module.name.toUpperCase()}',
             style: const TextStyle(
               color: GacsColors.gold,
-              fontSize: 19,
               fontWeight: FontWeight.bold,
+              fontSize: 19,
             ),
           ),
           const SizedBox(height: 18),
@@ -458,40 +351,22 @@ class ModuleDetailScreen extends StatelessWidget {
               color: GacsColors.dark,
               margin: const EdgeInsets.only(bottom: 12),
               child: ListTile(
-                contentPadding: const EdgeInsets.all(14),
-                leading: Icon(
-                  tool.icon,
-                  color: GacsColors.gold,
-                  size: 30,
-                ),
-                title: Text(
-                  tool.name,
-                  style: const TextStyle(
-                    color: GacsColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                contentPadding: const EdgeInsets.all(15),
+                leading: Icon(tool.icon,
+                    color: GacsColors.gold, size: 30),
+                title: Text(tool.name),
                 subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    tool.description,
-                    style: const TextStyle(
-                      color: GacsColors.silver,
-                    ),
-                  ),
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text(tool.description),
                 ),
-                trailing: const Icon(
-                  Icons.chevron_right,
-                  color: GacsColors.gold,
-                ),
+                trailing: const Icon(Icons.chevron_right,
+                    color: GacsColors.gold),
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ToolScreen(
-                        module: module,
-                        tool: tool,
-                      ),
+                      builder: (_) =>
+                          ToolScreen(module: module, tool: tool),
                     ),
                   );
                 },
@@ -503,10 +378,6 @@ class ModuleDetailScreen extends StatelessWidget {
     );
   }
 }
-
-// ======================================================
-// PANTALLA DE CADA HERRAMIENTA
-// ======================================================
 
 class ToolScreen extends StatelessWidget {
   final GacsModule module;
@@ -520,42 +391,17 @@ class ToolScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget workspace;
-
-    switch (tool.type) {
-      case 'area':
-        workspace = const AreaCalculator();
-        break;
-      case 'converter':
-        workspace = const UnitConverter();
-        break;
-      case 'calculator':
-        workspace = const BasicCalculator();
-        break;
-      default:
-        workspace = ProjectWorkspace(
-          moduleName: module.name,
-          toolName: tool.name,
-        );
-    }
-
     return Scaffold(
       appBar: AppBar(
+        title: Text(tool.name,
+            style: const TextStyle(color: GacsColors.gold)),
         backgroundColor: GacsColors.dark,
-        title: Text(
-          tool.name,
-          style: const TextStyle(color: GacsColors.gold),
-        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Icon(
-            tool.icon,
-            color: GacsColors.gold,
-            size: 65,
-          ),
-          const SizedBox(height: 18),
+          Icon(tool.icon, color: GacsColors.gold, size: 60),
+          const SizedBox(height: 15),
           Text(
             tool.name,
             textAlign: TextAlign.center,
@@ -565,270 +411,114 @@ class ToolScreen extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             'Módulo: ${module.name}',
             textAlign: TextAlign.center,
             style: const TextStyle(color: GacsColors.silver),
           ),
-          const SizedBox(height: 15),
-          Text(
-            tool.description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: GacsColors.white),
-          ),
           const SizedBox(height: 25),
-          workspace,
+          ToolWorkspace(tool: tool),
         ],
       ),
     );
   }
 }
 
-// ======================================================
-// ESPACIO DE TRABAJO Y REGISTRO
-// ======================================================
+class ToolWorkspace extends StatefulWidget {
+  final GacsTool tool;
 
-class ProjectWorkspace extends StatefulWidget {
-  final String moduleName;
-  final String toolName;
-
-  const ProjectWorkspace({
-    super.key,
-    required this.moduleName,
-    required this.toolName,
-  });
+  const ToolWorkspace({super.key, required this.tool});
 
   @override
-  State<ProjectWorkspace> createState() =>
-      _ProjectWorkspaceState();
+  State<ToolWorkspace> createState() => _ToolWorkspaceState();
 }
 
-class _ProjectWorkspaceState extends State<ProjectWorkspace> {
-  final nameController = TextEditingController();
-  final notesController = TextEditingController();
-  String status = 'Sin registrar';
+class _ToolWorkspaceState extends State<ToolWorkspace> {
+  final first = TextEditingController();
+  final second = TextEditingController();
+  final third = TextEditingController();
+  final name = TextEditingController();
+  final notes = TextEditingController();
 
-  @override
-  void dispose() {
-    nameController.dispose();
-    notesController.dispose();
-    super.dispose();
-  }
-
-  void saveRecord() {
-    if (nameController.text.trim().isEmpty &&
-        notesController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Introduce información antes de registrar.'),
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      status = 'Registro preparado correctamente';
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Información registrada en esta sesión.'),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: GacsColors.dark,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'ESPACIO DE TRABAJO',
-              style: TextStyle(
-                color: GacsColors.gold,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: nameController,
-              style: const TextStyle(color: GacsColors.white),
-              decoration: const InputDecoration(
-                labelText: 'Nombre del proyecto o registro',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: notesController,
-              minLines: 4,
-              maxLines: 8,
-              style: const TextStyle(color: GacsColors.white),
-              decoration: const InputDecoration(
-                labelText: 'Datos, observaciones y especificaciones',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 15),
-            FilledButton.icon(
-              onPressed: saveRecord,
-              icon: const Icon(Icons.save),
-              label: const Text('REGISTRAR INFORMACIÓN'),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              status,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: GacsColors.gold),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Este registro permanece en la sesión actual. '
-              'Todavía no se guarda en una base de datos.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: GacsColors.silver,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ======================================================
-// CALCULADORA DE ÁREAS
-// ======================================================
-
-class AreaCalculator extends StatefulWidget {
-  const AreaCalculator({super.key});
-
-  @override
-  State<AreaCalculator> createState() => _AreaCalculatorState();
-}
-
-class _AreaCalculatorState extends State<AreaCalculator> {
-  final lengthController = TextEditingController();
-  final widthController = TextEditingController();
-  double? result;
-
-  @override
-  void dispose() {
-    lengthController.dispose();
-    widthController.dispose();
-    super.dispose();
-  }
-
-  void calculate() {
-    final length = double.tryParse(
-      lengthController.text.replaceAll(',', '.'),
-    );
-    final width = double.tryParse(
-      widthController.text.replaceAll(',', '.'),
-    );
-
-    if (length == null ||
-        width == null ||
-        length <= 0 ||
-        width <= 0) {
-      showError('Introduce medidas válidas mayores que cero.');
-      return;
-    }
-
-    setState(() {
-      result = length * width;
-    });
-  }
-
-  void showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TextField(
-          controller: lengthController,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Largo en metros',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: widthController,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Ancho en metros',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: calculate,
-          icon: const Icon(Icons.calculate),
-          label: const Text('CALCULAR ÁREA'),
-        ),
-        if (result != null) ...[
-          const SizedBox(height: 20),
-          Text(
-            'SUPERFICIE: ${result!.toStringAsFixed(2)} m²',
-            style: const TextStyle(
-              color: GacsColors.gold,
-              fontWeight: FontWeight.bold,
-              fontSize: 23,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-// ======================================================
-// CONVERSOR DE UNIDADES
-// ======================================================
-
-class UnitConverter extends StatefulWidget {
-  const UnitConverter({super.key});
-
-  @override
-  State<UnitConverter> createState() => _UnitConverterState();
-}
-
-class _UnitConverterState extends State<UnitConverter> {
-  final controller = TextEditingController();
-  String conversion = 'Metros a centímetros';
   String result = '';
+  String operation = '+';
+  String conversion = 'Metros a centímetros';
 
   @override
   void dispose() {
-    controller.dispose();
+    first.dispose();
+    second.dispose();
+    third.dispose();
+    name.dispose();
+    notes.dispose();
     super.dispose();
   }
 
-  void convert() {
-    final value = double.tryParse(
-      controller.text.replaceAll(',', '.'),
+  double? number(TextEditingController controller) {
+    return double.tryParse(
+      controller.text.trim().replaceAll(',', '.'),
     );
+  }
 
+  void showResult(String value) {
+    setState(() => result = value);
+  }
+
+  void calculateArea() {
+    final a = number(first);
+    final b = number(second);
+    if (a == null || b == null || a <= 0 || b <= 0) {
+      showResult('Introduce largo y ancho mayores que cero.');
+      return;
+    }
+    showResult('Superficie: ${(a * b).toStringAsFixed(3)} m²');
+  }
+
+  void calculateVolume() {
+    final a = number(first);
+    final b = number(second);
+    final c = number(third);
+    if (a == null || b == null || c == null ||
+        a <= 0 || b <= 0 || c <= 0) {
+      showResult('Introduce tres dimensiones válidas en metros.');
+      return;
+    }
+    showResult('Volumen: ${(a * b * c).toStringAsFixed(3)} m³');
+  }
+
+  void calculateBasic() {
+    final a = number(first);
+    final b = number(second);
+    if (a == null || b == null) {
+      showResult('Introduce dos números válidos.');
+      return;
+    }
+    double answer;
+    switch (operation) {
+      case '-':
+        answer = a - b;
+        break;
+      case '*':
+        answer = a * b;
+        break;
+      case '/':
+        if (b == 0) {
+          showResult('No se puede dividir entre cero.');
+          return;
+        }
+        answer = a / b;
+        break;
+      default:
+        answer = a + b;
+    }
+    showResult('Resultado: ${answer.toStringAsFixed(3)}');
+  }
+
+  void convertUnits() {
+    final value = number(first);
     if (value == null) {
-      setState(() => result = 'Introduce un valor válido.');
+      showResult('Introduce un número válido.');
       return;
     }
 
@@ -860,193 +550,264 @@ class _UnitConverterState extends State<UnitConverter> {
         converted = value / 2.54;
         unit = 'pulgadas';
     }
-
-    setState(() {
-      result = '${converted.toStringAsFixed(3)} $unit';
-    });
+    showResult('${converted.toStringAsFixed(3)} $unit');
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        DropdownButtonFormField<String>(
-          value: conversion,
-          decoration: const InputDecoration(
-            labelText: 'Tipo de conversión',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            'Metros a centímetros',
-            'Centímetros a metros',
-            'Metros a milímetros',
-            'Milímetros a metros',
-            'Pulgadas a centímetros',
-            'Centímetros a pulgadas',
-          ].map(
-            (item) => DropdownMenuItem(
-              value: item,
-              child: Text(item),
-            ),
-          ).toList(),
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                conversion = value;
-                result = '';
-              });
-            }
-          },
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: controller,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Valor a convertir',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 15),
-        FilledButton(
-          onPressed: convert,
-          child: const Text('CONVERTIR'),
-        ),
-        const SizedBox(height: 15),
-        Text(
-          result,
-          style: const TextStyle(
-            color: GacsColors.gold,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ======================================================
-// CALCULADORA BÁSICA
-// ======================================================
-
-class BasicCalculator extends StatefulWidget {
-  const BasicCalculator({super.key});
-
-  @override
-  State<BasicCalculator> createState() => _BasicCalculatorState();
-}
-
-class _BasicCalculatorState extends State<BasicCalculator> {
-  final firstController = TextEditingController();
-  final secondController = TextEditingController();
-
-  String operation = '+';
-  String result = '';
-
-  @override
-  void dispose() {
-    firstController.dispose();
-    secondController.dispose();
-    super.dispose();
-  }
-
-  void calculate() {
-    final a = double.tryParse(
-      firstController.text.replaceAll(',', '.'),
-    );
-    final b = double.tryParse(
-      secondController.text.replaceAll(',', '.'),
-    );
-
-    if (a == null || b == null) {
-      setState(() => result = 'Introduce dos números válidos.');
+  void register() {
+    if (name.text.trim().isEmpty) {
+      showResult('Escribe el nombre del proyecto.');
       return;
     }
-
-    double answer;
-
-    switch (operation) {
-      case '-':
-        answer = a - b;
-        break;
-      case '*':
-        answer = a * b;
-        break;
-      case '/':
-        if (b == 0) {
-          setState(() => result = 'No se puede dividir entre cero.');
-          return;
-        }
-        answer = a / b;
-        break;
-      default:
-        answer = a + b;
+    if (notes.text.trim().isEmpty) {
+      showResult('Agrega información al registro.');
+      return;
     }
-
-    setState(() {
-      result = 'RESULTADO: ${answer.toStringAsFixed(3)}';
-    });
+    showResult('Registro preparado: ${name.text.trim()}');
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TextField(
-          controller: firstController,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Primer número',
-            border: OutlineInputBorder(),
+    final id = widget.tool.id;
+
+    if (id == 'areas') {
+      return Column(
+        children: [
+          field(first, 'Largo en metros'),
+          field(second, 'Ancho en metros'),
+          actionButton('CALCULAR ÁREA', calculateArea),
+          resultView(),
+        ],
+      );
+    }
+
+    if (id == 'estructura' || id == 'hidraulica' ||
+        id == 'modelado') {
+      return Column(
+        children: [
+          field(first, 'Largo en metros'),
+          field(second, 'Ancho en metros'),
+          field(third, 'Altura o espesor en metros'),
+          actionButton('CALCULAR VOLUMEN', calculateVolume),
+          resultView(),
+          const InfoPanel(
+            text: 'Este resultado es geométrico y no constituye '
+                'un diseño estructural ni una validación de ingeniería.',
           ),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          value: operation,
-          decoration: const InputDecoration(
-            labelText: 'Operación',
-            border: OutlineInputBorder(),
+        ],
+      );
+    }
+
+    if (id == 'calculadora') {
+      return Column(
+        children: [
+          field(first, 'Primer número'),
+          DropdownButtonFormField<String>(
+            value: operation,
+            decoration: const InputDecoration(
+              labelText: 'Operación',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(value: '+', child: Text('Suma')),
+              DropdownMenuItem(value: '-', child: Text('Resta')),
+              DropdownMenuItem(value: '*', child: Text('Multiplicación')),
+              DropdownMenuItem(value: '/', child: Text('División')),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => operation = value);
+            },
           ),
-          items: const [
-            DropdownMenuItem(value: '+', child: Text('Suma (+)')),
-            DropdownMenuItem(value: '-', child: Text('Resta (-)')),
-            DropdownMenuItem(value: '*', child: Text('Multiplicación (×)')),
-            DropdownMenuItem(value: '/', child: Text('División (÷)')),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              setState(() => operation = value);
+          const SizedBox(height: 12),
+          field(second, 'Segundo número'),
+          actionButton('CALCULAR', calculateBasic),
+          resultView(),
+        ],
+      );
+    }
+
+    if (id == 'unidades' || id == 'conversor') {
+      return Column(
+        children: [
+          DropdownButtonFormField<String>(
+            value: conversion,
+            decoration: const InputDecoration(
+              labelText: 'Tipo de conversión',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'Metros a centímetros',
+                child: Text('Metros a centímetros'),
+              ),
+              DropdownMenuItem(
+                value: 'Centímetros a metros',
+                child: Text('Centímetros a metros'),
+              ),
+              DropdownMenuItem(
+                value: 'Metros a milímetros',
+                child: Text('Metros a milímetros'),
+              ),
+              DropdownMenuItem(
+                value: 'Milímetros a metros',
+                child: Text('Milímetros a metros'),
+              ),
+              DropdownMenuItem(
+                value: 'Pulgadas a centímetros',
+                child: Text('Pulgadas a centímetros'),
+              ),
+              DropdownMenuItem(
+                value: 'Centímetros a pulgadas',
+                child: Text('Centímetros a pulgadas'),
+              ),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => conversion = value);
+            },
+          ),
+          const SizedBox(height: 12),
+          field(first, 'Valor'),
+          actionButton('CONVERTIR', convertUnits),
+          resultView(),
+        ],
+      );
+    }
+
+    if (id.startsWith('ia_')) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const InfoPanel(
+            text: 'Asistente local de preparación de consultas. '
+                'Para respuestas generadas por IA se debe configurar '
+                'una conexión segura con un servicio de inteligencia artificial.',
+          ),
+          field(notes, 'Escribe tu consulta técnica', lines: 5),
+          actionButton('PREPARAR CONSULTA', () {
+            if (notes.text.trim().isEmpty) {
+              showResult('Escribe una consulta primero.');
+            } else {
+              showResult(
+                'Consulta preparada para ${widget.tool.name}. '
+                'Conecta el servicio de IA para obtener una respuesta automática.',
+              );
             }
-          },
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: secondController,
-          keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Segundo número',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 15),
-        FilledButton(
-          onPressed: calculate,
-          child: const Text('CALCULAR'),
-        ),
-        const SizedBox(height: 15),
-        Text(
-          result,
-          style: const TextStyle(
+          }),
+          resultView(),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'ESPACIO DE TRABAJO',
+          style: TextStyle(
             color: GacsColors.gold,
+            fontSize: 19,
             fontWeight: FontWeight.bold,
-            fontSize: 21,
           ),
+        ),
+        const SizedBox(height: 18),
+        field(name, 'Nombre del proyecto o registro'),
+        field(notes, 'Datos, observaciones y especificaciones',
+            lines: 5),
+        actionButton('REGISTRAR INFORMACIÓN', register),
+        resultView(),
+        const InfoPanel(
+          text: 'Este espacio permite preparar y validar información. '
+              'El registro todavía no se guarda permanentemente en una base de datos.',
         ),
       ],
+    );
+  }
+
+  Widget field(
+    TextEditingController controller,
+    String label, {
+    int lines = 1,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: TextField(
+        controller: controller,
+        maxLines: lines,
+        keyboardType: lines == 1
+            ? TextInputType.text
+            : TextInputType.multiline,
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: const TextStyle(color: GacsColors.gold),
+          filled: true,
+          fillColor: GacsColors.dark,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget actionButton(String label, VoidCallback action) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: action,
+        icon: const Icon(Icons.check_circle_outline),
+        label: Text(label),
+        style: FilledButton.styleFrom(
+          backgroundColor: GacsColors.gold,
+          foregroundColor: Colors.black,
+          padding: const EdgeInsets.all(16),
+        ),
+      ),
+    );
+  }
+
+  Widget resultView() {
+    if (result.isEmpty) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: GacsColors.dark,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: GacsColors.gold),
+      ),
+      child: SelectableText(
+        result,
+        style: const TextStyle(
+          color: GacsColors.gold,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class InfoPanel extends StatelessWidget {
+  final String text;
+
+  const InfoPanel({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: GacsColors.dark,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: GacsColors.silver,
+          height: 1.5,
+        ),
+      ),
     );
   }
 }
