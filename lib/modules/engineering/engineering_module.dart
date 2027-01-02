@@ -2,7 +2,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-class EngineeringModule extends StatelessWidget {
+class EngineeringModule extends StatoñelessWidget {
   const EngineeringModule({super.key});
 
   static const Color gold = Color(0xFFD4AF37);
