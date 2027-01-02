@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+  WidgetsFlutterBinding.ensure..Initialized();
   runApp(const GacsApp());
 }
 
@@ -1005,3 +1005,4 @@ class InfoPanel extends StatelessWidget {
     );
   }
 }
+,
