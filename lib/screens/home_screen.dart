@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import '../Modules/cad_module.dart';
+import '../core/modules/module_definition.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -10,70 +10,13 @@ class HomeScreen extends StatelessWidget {
   static const Color surface = Color(0xFF1C1C1C);
   static const Color surfaceLight = Color(0xFF252525);
 
-  static const String logoPath =
-      'assets/imagen/file_000000001e2481f5be59c523ea8fd147.webp';
+  static const String logoPath = 'assets/imagen/gacs_loco.png';
 
-  static const List<_ModuleInfo> moduleList = [
-    _ModuleInfo(
-      name: 'Diseño Arquitectónico',
-      description: 'Planos, distribución y documentación arquitectónica',
-      icon: Icons.architecture,
-      status: 'Pendiente de integración',
-    ),
-    _ModuleInfo(
-      name: 'Ingeniería',
-      description: 'Cálculos técnicos y herramientas de ingeniería',
-      icon: Icons.engineering,
-      status: 'Pendiente de integración',
-    ),
-    _ModuleInfo(
-      name: 'Edición Multimedia',
-      description: 'Imagen, video, audio y gestión de archivos',
-      icon: Icons.movie_creation,
-      status: 'Pendiente de integración',
-    ),
-    _ModuleInfo(
-      name: 'Proyectos',
-      description: 'Administración y organización de proyectos',
-      icon: Icons.folder_special,
-      status: 'Pendiente de integración',
-    ),
-    _ModuleInfo(
-      name: 'Modelado 3D',
-      description: 'Modelado, visualización y elementos BIM',
-      icon: Icons.view_in_ar,
-      status: 'Pendiente de integración',
-    ),
-    _ModuleInfo(
-      name: 'Diseño CAD 2D+3D',
-      description: 'Dibujo técnico y herramientas de diseño',
-      icon: Icons.design_services,
-      status: 'Disponible',
-      available: true,
-    ),
-  ];
-
-  void _openModule(BuildContext context, _ModuleInfo module) {
-    if (module.available) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const CadModule(),
-        ),
-      );
-      return;
-    }
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            '${module.name}: pendiente de integración.',
-          ),
-          backgroundColor: surfaceLight,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  void _openModule(
+    BuildContext context,
+    GacsModuleDefinition module,
+  ) {
+    Navigator.of(context).pushNamed(module.route);
   }
 
   Widget _buildLogo(double size) {
@@ -86,11 +29,11 @@ class HomeScreen extends StatelessWidget {
         return Container(
           width: size,
           height: size,
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             border: Border.all(color: gold),
             borderRadius: BorderRadius.circular(14),
           ),
+          alignment: Alignment.center,
           child: Icon(
             Icons.workspace_premium,
             color: gold,
@@ -101,7 +44,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -124,10 +67,11 @@ class HomeScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildLogo(155),
+          _buildLogo(145),
           const SizedBox(height: 16),
           const Text(
             'GACS V3.5',
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: gold,
               fontSize: 30,
@@ -145,11 +89,11 @@ class HomeScreen extends StatelessWidget {
               letterSpacing: 1.1,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 13,
-              vertical: 7,
+              vertical: 8,
             ),
             decoration: BoxDecoration(
               color: Colors.black26,
@@ -160,6 +104,7 @@ class HomeScreen extends StatelessWidget {
             ),
             child: const Text(
               'PLATAFORMA DE DISEÑO E INGENIERÍA',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: gold,
                 fontSize: 9,
@@ -174,18 +119,16 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildModuleCard(
     BuildContext context,
-    _ModuleInfo module,
+    GacsModuleDefinition module,
   ) {
     return Card(
       color: surface,
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
+      elevation: 3,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: module.available
-              ? gold
-              : gold.withAlpha(65),
+          color: gold.withAlpha(100),
         ),
       ),
       child: InkWell(
@@ -196,8 +139,8 @@ class HomeScreen extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   color: gold.withAlpha(25),
                   borderRadius: BorderRadius.circular(12),
@@ -205,7 +148,7 @@ class HomeScreen extends StatelessWidget {
                 child: Icon(
                   module.icon,
                   color: gold,
-                  size: 27,
+                  size: 28,
                 ),
               ),
               const SizedBox(width: 14),
@@ -214,7 +157,7 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      module.name,
+                      module.title,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -227,27 +170,22 @@ class HomeScreen extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white60,
                         fontSize: 11,
+                        height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 7),
-                    Row(
+                    const SizedBox(height: 8),
+                    const Row(
                       children: [
                         Icon(
-                          module.available
-                              ? Icons.check_circle
-                              : Icons.pending_outlined,
-                          size: 13,
-                          color: module.available
-                              ? Colors.greenAccent
-                              : Colors.orangeAccent,
+                          Icons.circle,
+                          color: Colors.greenAccent,
+                          size: 9,
                         ),
-                        const SizedBox(width: 5),
+                        SizedBox(width: 6),
                         Text(
-                          module.status,
+                          'Abrir área de trabajo',
                           style: TextStyle(
-                            color: module.available
-                                ? Colors.greenAccent
-                                : Colors.orangeAccent,
+                            color: Colors.greenAccent,
                             fontSize: 10,
                           ),
                         ),
@@ -256,6 +194,7 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               const Icon(
                 Icons.arrow_forward_ios,
                 color: gold,
@@ -270,6 +209,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final modules = GacsModuleRegistry.all;
+
     return Scaffold(
       backgroundColor: background,
       appBar: AppBar(
@@ -289,6 +230,24 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Información del sistema',
+            icon: const Icon(
+              Icons.info_outline,
+              color: gold,
+            ),
+            onPressed: () {
+              showAboutDialog(
+                context: context,
+                applicationName: 'GACS V3.5',
+                applicationVersion: '3.5.0',
+                applicationLegalese:
+                    'Global Architecture & Construction System',
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -307,35 +266,78 @@ class HomeScreen extends StatelessWidget {
                     vertical: 20,
                   ),
                   children: [
-                    _buildHeader(context),
+                    _buildHeader(),
+
                     const SizedBox(height: 28),
+
                     const Text(
                       'CENTRO DE OPERACIONES',
                       style: TextStyle(
                         color: gold,
-                        fontSize: 17,
+                        fontSize: 19,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
                       ),
                     ),
-                    const SizedBox(height: 6),
+
+                    const SizedBox(height: 7),
+
                     const Text(
-                      'Selecciona el módulo que deseas utilizar.',
+                      'Selecciona el área de trabajo que deseas utilizar.',
                       style: TextStyle(
                         color: Colors.white60,
                         fontSize: 12,
                       ),
                     ),
+
+                    const SizedBox(height: 12),
+
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: surfaceLight,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: gold.withAlpha(50),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.dashboard_customize,
+                            color: gold,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${modules.length} áreas registradas en GACS V3.5',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     const SizedBox(height: 18),
-                    ...moduleList.map(
+
+                    ...modules.map(
                       (module) => _buildModuleCard(
                         context,
                         module,
                       ),
                     ),
+
                     const SizedBox(height: 18),
-                    const Divider(color: Colors.white12),
-                    const SizedBox(height: 10),
+
+                    const Divider(
+                      color: Colors.white12,
+                    ),
+
+                    const SizedBox(height: 12),
+
                     const Center(
                       child: Text(
                         'GACS V3.5 · BUILD 35',
@@ -346,6 +348,8 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),
@@ -355,20 +359,4 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ModuleInfo {
-  final String name;
-  final String description;
-  final String status;
-  final IconData icon;
-  final bool available;
-
-  const _ModuleInfo({
-    required this.name,
-    required this.description,
-    required this.status,
-    required this.icon,
-    this.available = false,
-  });
 }
