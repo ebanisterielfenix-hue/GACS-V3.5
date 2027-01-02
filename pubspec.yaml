@@ -1,80 +1,1154 @@
 
-name: gacs_v35
-description: Global Architecture and Construction System V3.5
-publish_to: 'none'
+import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 
-version: 3.5.0+35
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await GacsStore.initialize();
+  runApp(const GacsApp());
+}
 
-environment:
-  sdk: '>=3.4.0 <4.0.0'
+// ============================================================
+// COLORES
+// ============================================================
 
-dependencies:
-  flutter:
-    sdk: flutter
+class GacsColors {
+  static const black = Color(0xFF101010);
+  static const dark = Color(0xFF1B1B1B);
+  static const gold = Color(0xFFFFD700);
+  static const silver = Color(0xFFC0C0C0);
+  static const white = Colors.white;
+  static const red = Color(0xFFE57373);
+}
 
-  # INTERFAZ Y DISEÑO
-  cupertino_icons: ^1.0.8
-  google_fonts: ^6.2.1
+// ============================================================
+// MODELOS
+// ============================================================
 
-  # ALMACENAMIENTO PRIVADO Y CIFRADO
-  path_provider: ^2.1.5
-  path: ^1.9.1
-  cryptography: ^2.7.0
-  flutter_secure_storage: ^9.2.4
-  shared_preferences: ^2.5.3
+class GacsTool {
+  final String id;
+  final String name;
+  final String description;
+  final IconData icon;
 
-  # BASE DE DATOS LOCAL
-  sqflite: ^2.4.2
-  sqflite_common_ffi: ^2.3.6
-  sqlite3_flutter_libs: ^0.5.39
+  const GacsTool(this.id, this.name, this.description, this.icon);
+}
 
-  # GESTIÓN DE ARCHIVOS
-  file_picker: ^8.1.7
-  permission_handler: ^11.3.1
-  archive: ^4.0.7
+class GacsModule {
+  final String name;
+  final String description;
+  final IconData icon;
+  final List<GacsTool> tools;
 
-  # DIBUJO, CAD Y GEOMETRÍA
-  vector_math: ^2.1.4
+  const GacsModule({
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.tools,
+  });
+}
 
-  # MODELADO Y VISUALIZACIÓN 3D
-  flutter_cube: ^0.1.1
+class GacsRecord {
+  final String id;
+  final String module;
+  final String tool;
+  final String name;
+  final String details;
+  final DateTime createdAt;
 
-  # SENSORES PARA ORIENTACIÓN Y RECORRIDO
-  sensors_plus: ^6.1.1
+  const GacsRecord({
+    required this.id,
+    required this.module,
+    required this.tool,
+    required this.name,
+    required this.details,
+    required this.createdAt,
+  });
+}
 
-  # CÁLCULOS Y MATEMÁTICAS
-  decimal: ^3.2.1
+// ============================================================
+// BASE DE DATOS SQLITE
+// ============================================================
 
-  # EXPORTACIÓN E INFORMES
-  pdf: ^3.11.3
-  printing: ^5.14.2
-  csv: ^6.0.0
+class GacsStore {
+  GacsStore._();
 
-  # FECHAS Y FORMATOS
-  intl: ^0.20.2
+  static Database? _database;
 
-  # IDENTIFICADORES ÚNICOS
-  uuid: ^4.5.1
+  static Future<void> initialize() async {
+    if (_database != null) return;
 
-  # ESTADO Y REACTIVIDAD
-  provider: ^6.1.5
+    final directory = await getDatabasesPath();
+    final databasePath = p.join(directory, 'gacs_v35.db');
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
+    _database = await openDatabase(
+      databasePath,
+      version: 1,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE gacs_records (
+            id TEXT PRIMARY KEY,
+            module TEXT NOT NULL,
+            tool TEXT NOT NULL,
+            name TEXT NOT NULL,
+            details TEXT NOT NULL,
+            createdAt TEXT NOT NULL
+          )
+        ''');
 
-  flutter_lints: ^5.0.0
-  mocktail: ^1.0.4
+        await db.execute('''
+          CREATE INDEX idx_gacs_module_tool
+          ON gacs_records(module, tool)
+        ''');
+      },
+    );
+  }
 
-flutter:
-  uses-material-design: true
+  static Database get database {
+    if (_database == null) {
+      throw StateError('La base de datos no está inicializada.');
+    }
+    return _database!;
+  }
 
-  assets:
-    - assets/
-    - assets/imagen/
-    - assets/models/
-    - assets/textures/
-    - assets/materials/
-    - assets/icons/
+  static Future<void> add(GacsRecord record) async {
+    await database.insert(
+      'gacs_records',
+      {
+        'id': record.id,
+        'module': record.module,
+        'tool': record.tool,
+        'name': record.name,
+        'details': record.details,
+        'createdAt': record.createdAt.toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 
-  fonts: []
+  static Future<void> delete(String id) async {
+    await database.delete(
+      'gacs_records',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  static Future<List<GacsRecord>> getForTool(
+    String module,
+    String tool,
+  ) async {
+    final rows = await database.query(
+      'gacs_records',
+      where: 'module = ? AND tool = ?',
+      whereArgs: [module, tool],
+      orderBy: 'createdAt DESC',
+    );
+
+    return rows.map((row) => GacsRecord(
+      id: row['id'] as String,
+      module: row['module'] as String,
+      tool: row['tool'] as String,
+      name: row['name'] as String,
+      details: row['details'] as String,
+      createdAt: DateTime.parse(row['createdAt'] as String),
+    )).toList();
+  }
+
+  static Future<List<GacsRecord>> getAll() async {
+    final rows = await database.query(
+      'gacs_records',
+      orderBy: 'createdAt DESC',
+    );
+
+    return rows.map((row) => GacsRecord(
+      id: row['id'] as String,
+      module: row['module'] as String,
+      tool: row['tool'] as String,
+      name: row['name'] as String,
+      details: row['details'] as String,
+      createdAt: DateTime.parse(row['createdAt'] as String),
+    )).toList();
+  }
+
+  static Future<int> count() async {
+    final result = await database.rawQuery(
+      'SELECT COUNT(*) AS total FROM gacs_records',
+    );
+    return Sqflite.firstIntValue(result) ?? 0;
+  }
+}
+
+// ============================================================
+// CATÁLOGO DE MÓDULOS
+// ============================================================
+
+const List<GacsModule> modules = [
+  GacsModule(
+    name: 'Arquitectura',
+    description: 'Diseño y planos arquitectónicos',
+    icon: Icons.architecture,
+    tools: [
+      GacsTool('planos', 'Planos arquitectónicos',
+          'Registro y planificación de planos.', Icons.map),
+      GacsTool('distribucion', 'Distribución de espacios',
+          'Organización de ambientes.', Icons.grid_view),
+      GacsTool('fachadas', 'Diseño de fachadas',
+          'Registro de diseño de fachadas.', Icons.house),
+      GacsTool('areas', 'Calculadora de áreas',
+          'Cálculo de superficies.', Icons.calculate),
+      GacsTool('aberturas', 'Puertas y ventanas',
+          'Registro de dimensiones.', Icons.door_front_door),
+      GacsTool('presupuesto', 'Presupuesto arquitectónico',
+          'Estimación de cantidades y costos.', Icons.request_quote),
+    ],
+  ),
+  GacsModule(
+    name: 'Ingeniería',
+    description: 'Cálculo y diseño de ingeniería',
+    icon: Icons.engineering,
+    tools: [
+      GacsTool('estructura', 'Ingeniería estructural',
+          'Cálculos geométricos preliminares.', Icons.account_tree),
+      GacsTool('suelos', 'Mecánica de suelos',
+          'Registro de datos geotécnicos.', Icons.landscape),
+      GacsTool('electricidad', 'Instalaciones eléctricas',
+          'Registro de circuitos y cargas.', Icons.electrical_services),
+      GacsTool('hidraulica', 'Instalaciones hidráulicas',
+          'Cálculo de volúmenes y redes.', Icons.water_drop),
+      GacsTool('unidades', 'Conversor de unidades',
+          'Conversión de medidas técnicas.', Icons.swap_horiz),
+    ],
+  ),
+  GacsModule(
+    name: 'CAD 2D + 3D',
+    description: 'Dibujo técnico y diseño asistido',
+    icon: Icons.draw,
+    tools: [
+      GacsTool('cad2d', 'Dibujo CAD 2D',
+          'Espacio de trabajo de dibujo técnico.', Icons.edit),
+      GacsTool('cad3d', 'Modelado CAD 3D',
+          'Espacio de trabajo de modelado.', Icons.view_in_ar),
+      GacsTool('capas', 'Gestión de capas',
+          'Organización de elementos de dibujo.', Icons.layers),
+      GacsTool('planos_cad', 'Proyectos CAD',
+          'Registro de proyectos CAD.', Icons.folder_copy),
+    ],
+  ),
+  GacsModule(
+    name: 'Diseño 3D',
+    description: 'Modelado y visualización 3D',
+    icon: Icons.view_in_ar,
+    tools: [
+      GacsTool('modelado', 'Modelado 3D',
+          'Ficha de dimensiones para modelos.', Icons.view_in_ar),
+      GacsTool('visualizacion', 'Visualización de proyectos',
+          'Organización de proyectos visuales.', Icons.visibility),
+      GacsTool('interiores', 'Diseño de interiores',
+          'Planificación de ambientes.', Icons.chair),
+      GacsTool('mobiliario', 'Diseño de mobiliario',
+          'Dimensiones y especificaciones de muebles.', Icons.weekend),
+    ],
+  ),
+  GacsModule(
+    name: 'Multimedia',
+    description: 'Edición y creación multimedia',
+    icon: Icons.movie_creation,
+    tools: [
+      GacsTool('imagenes', 'Edición de imágenes',
+          'Registro de trabajos de imagen.', Icons.image),
+      GacsTool('video', 'Edición de video',
+          'Planificación de proyectos audiovisuales.', Icons.video_library),
+      GacsTool('grafico', 'Diseño gráfico',
+          'Registro de diseños gráficos.', Icons.palette),
+      GacsTool('exportacion', 'Exportación multimedia',
+          'Preparación de entregables.', Icons.file_upload),
+    ],
+  ),
+  GacsModule(
+    name: 'Herramientas',
+    description: 'Herramientas de trabajo',
+    icon: Icons.build,
+    tools: [
+      GacsTool('calculadora', 'Calculadora',
+          'Operaciones matemáticas básicas.', Icons.calculate),
+      GacsTool('conversor', 'Conversor de medidas',
+          'Conversión de medidas técnicas.', Icons.straighten),
+      GacsTool('gestion', 'Gestión de proyectos',
+          'Registro de proyectos y actividades.', Icons.folder),
+      GacsTool('costos', 'Presupuestos',
+          'Cálculo y registro de costos.', Icons.receipt_long),
+    ],
+  ),
+  GacsModule(
+    name: 'Inteligencia Artificial',
+    description: 'Asistencia inteligente GACS',
+    icon: Icons.smart_toy,
+    tools: [
+      GacsTool('ia_arquitectura', 'Asistente de arquitectura',
+          'Consultas arquitectónicas.', Icons.auto_awesome),
+      GacsTool('ia_ingenieria', 'Asistente de ingeniería',
+          'Consultas técnicas.', Icons.auto_awesome),
+      GacsTool('ia_construccion', 'Asistente de construcción',
+          'Planificación de obras.', Icons.auto_awesome),
+      GacsTool('ia_diseno', 'Asistente de diseño',
+          'Ideas de diseño.', Icons.auto_awesome),
+      GacsTool('ia_analisis', 'Análisis de proyectos',
+          'Revisión de información.', Icons.analytics),
+    ],
+  ),
+];
+
+// ============================================================
+// APLICACIÓN
+// ============================================================
+
+class GacsApp extends StatelessWidget {
+  const GacsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'GACS V3.5',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: GacsColors.black,
+        colorScheme: const ColorScheme.dark(
+          primary: GacsColors.gold,
+          secondary: GacsColors.silver,
+          surface: GacsColors.dark,
+        ),
+        useMaterial3: true,
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+// ============================================================
+// PANEL PRINCIPAL
+// ============================================================
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: GacsColors.dark,
+        centerTitle: true,
+        title: const Text(
+          'GACS V3.5',
+          style: TextStyle(
+            color: GacsColors.gold,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline, color: GacsColors.gold),
+            onPressed: () => showAboutDialog(
+              context: context,
+              applicationName: 'GACS V3.5',
+              applicationVersion: '3.5.0',
+              applicationLegalese:
+                  'Global Architecture & Construction System',
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 700 ? 3 : 2;
+
+            return CustomScrollView(
+              slivers: [
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(18, 25, 18, 18),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PANEL PRINCIPAL',
+                          style: TextStyle(
+                            color: GacsColors.gold,
+                            fontSize: 25,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Selecciona el módulo de trabajo',
+                          style: TextStyle(color: GacsColors.silver),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  sliver: SliverGrid(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final module = modules[index];
+                        return Card(
+                          color: GacsColors.dark,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(17),
+                            side: const BorderSide(
+                              color: Color(0xFF806B24),
+                            ),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(17),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ModuleScreen(module: module),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(module.icon,
+                                      color: GacsColors.gold, size: 42),
+                                  const SizedBox(height: 13),
+                                  Text(
+                                    module.name,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: GacsColors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    module.description,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: GacsColors.silver,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const Icon(Icons.arrow_forward,
+                                      color: GacsColors.gold),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      childCount: modules.length,
+                    ),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 0.88,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'GACS V3.5 | SISTEMA MULTIDISCIPLINARIO',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: GacsColors.silver,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// PANTALLA DE MÓDULOS
+// ============================================================
+
+class ModuleScreen extends StatelessWidget {
+  final GacsModule module;
+
+  const ModuleScreen({super.key, required this.module});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(module.name,
+            style: const TextStyle(color: GacsColors.gold)),
+        backgroundColor: GacsColors.dark,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Text(
+            'HERRAMIENTAS DE ${module.name.toUpperCase()}',
+            style: const TextStyle(
+              color: GacsColors.gold,
+              fontWeight: FontWeight.bold,
+              fontSize: 19,
+            ),
+          ),
+          const SizedBox(height: 18),
+          ...module.tools.map((tool) => Card(
+                color: GacsColors.dark,
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(15),
+                  leading: Icon(tool.icon,
+                      color: GacsColors.gold, size: 30),
+                  title: Text(tool.name),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(tool.description),
+                  ),
+                  trailing: const Icon(Icons.chevron_right,
+                      color: GacsColors.gold),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ToolScreen(
+                        module: module,
+                        tool: tool,
+                      ),
+                    ),
+                  ),
+                ),
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// PANTALLA DE HERRAMIENTAS
+// ============================================================
+
+class ToolScreen extends StatelessWidget {
+  final GacsModule module;
+  final GacsTool tool;
+
+  const ToolScreen({
+    super.key,
+    required this.module,
+    required this.tool,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tool.name,
+            style: const TextStyle(color: GacsColors.gold)),
+        backgroundColor: GacsColors.dark,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Icon(tool.icon, color: GacsColors.gold, size: 60),
+          const SizedBox(height: 15),
+          Text(
+            tool.name,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: GacsColors.gold,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text('Módulo: ${module.name}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: GacsColors.silver)),
+          const SizedBox(height: 25),
+          Text(tool.description,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: GacsColors.white)),
+          const SizedBox(height: 25),
+          ToolWorkspace(
+            key: ValueKey('${module.name}_${tool.id}'),
+            module: module,
+            tool: tool,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// ESPACIO DE TRABAJO
+// ============================================================
+
+class ToolWorkspace extends StatefulWidget {
+  final GacsModule module;
+  final GacsTool tool;
+
+  const ToolWorkspace({
+    super.key,
+    required this.module,
+    required this.tool,
+  });
+
+  @override
+  State<ToolWorkspace> createState() => _ToolWorkspaceState();
+}
+
+class _ToolWorkspaceState extends State<ToolWorkspace> {
+  final first = TextEditingController();
+  final second = TextEditingController();
+  final third = TextEditingController();
+  final name = TextEditingController();
+  final notes = TextEditingController();
+
+  String result = '';
+  String operation = '+';
+  String conversion = 'Metros a centímetros';
+
+  late Future<List<GacsRecord>> recordsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    refreshRecords();
+  }
+
+  void refreshRecords() {
+    recordsFuture = GacsStore.getForTool(
+      widget.module.name,
+      widget.tool.name,
+    );
+  }
+
+  @override
+  void dispose() {
+    first.dispose();
+    second.dispose();
+    third.dispose();
+    name.dispose();
+    notes.dispose();
+    super.dispose();
+  }
+
+  double? number(TextEditingController controller) {
+    return double.tryParse(
+      controller.text.trim().replaceAll(',', '.'),
+    );
+  }
+
+  void showResult(String value) {
+    setState(() => result = value);
+  }
+
+  void calculateArea() {
+    final a = number(first);
+    final b = number(second);
+
+    if (a == null || b == null || a <= 0 || b <= 0) {
+      showResult('Introduce largo y ancho mayores que cero.');
+      return;
+    }
+
+    showResult('Superficie: ${(a * b).toStringAsFixed(3)} m²');
+  }
+
+  void calculateVolume() {
+    final a = number(first);
+    final b = number(second);
+    final c = number(third);
+
+    if (a == null || b == null || c == null ||
+        a <= 0 || b <= 0 || c <= 0) {
+      showResult('Introduce tres dimensiones válidas en metros.');
+      return;
+    }
+
+    showResult('Volumen: ${(a * b * c).toStringAsFixed(3)} m³');
+  }
+
+  void calculateBasic() {
+    final a = number(first);
+    final b = number(second);
+
+    if (a == null || b == null) {
+      showResult('Introduce dos números válidos.');
+      return;
+    }
+
+    double answer;
+    switch (operation) {
+      case '-':
+        answer = a - b;
+        break;
+      case '*':
+        answer = a * b;
+        break;
+      case '/':
+        if (b == 0) {
+          showResult('No se puede dividir entre cero.');
+          return;
+        }
+        answer = a / b;
+        break;
+      default:
+        answer = a + b;
+    }
+
+    showResult('Resultado: ${answer.toStringAsFixed(3)}');
+  }
+
+  void convertUnits() {
+    final value = number(first);
+    if (value == null) {
+      showResult('Introduce un número válido.');
+      return;
+    }
+
+    double converted;
+    String unit;
+
+    switch (conversion) {
+      case 'Metros a centímetros':
+        converted = value * 100;
+        unit = 'cm';
+        break;
+      case 'Centímetros a metros':
+        converted = value / 100;
+        unit = 'm';
+        break;
+      case 'Metros a milímetros':
+        converted = value * 1000;
+        unit = 'mm';
+        break;
+      case 'Milímetros a metros':
+        converted = value / 1000;
+        unit = 'm';
+        break;
+      case 'Pulgadas a centímetros':
+        converted = value * 2.54;
+        unit = 'cm';
+        break;
+      default:
+        converted = value / 2.54;
+        unit = 'pulgadas';
+    }
+
+    showResult('${converted.toStringAsFixed(3)} $unit');
+  }
+
+  Future<void> register() async {
+    final projectName = name.text.trim();
+    final details = notes.text.trim();
+
+    if (projectName.isEmpty || details.isEmpty) {
+      showResult('Completa el nombre y los datos del registro.');
+      return;
+    }
+
+    try {
+      final record = GacsRecord(
+        id: const Uuid().v4(),
+        module: widget.module.name,
+        tool: widget.tool.name,
+        name: projectName,
+        details: details,
+        createdAt: DateTime.now(),
+      );
+
+      await GacsStore.add(record);
+
+      if (!mounted) return;
+
+      name.clear();
+      notes.clear();
+
+      setState(() {
+        result = 'Registro guardado permanentemente en el dispositivo.';
+        refreshRecords();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registro guardado correctamente.'),
+        ),
+      );
+    } catch (error) {
+      showResult('Error guardando el registro: $error');
+    }
+  }
+
+  Future<void> deleteRecord(String id) async {
+    try {
+      await GacsStore.delete(id);
+      if (!mounted) return;
+
+      setState(refreshRecords);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Registro eliminado.')),
+      );
+    } catch (error) {
+      showResult('Error eliminando registro: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.tool.id;
+
+    if (id == 'areas') {
+      return Column(children: [
+        field(first, 'Largo en metros'),
+        field(second, 'Ancho en metros'),
+        actionButton('CALCULAR ÁREA', calculateArea),
+        resultView(),
+        saveCalculationButton(),
+      ]);
+    }
+
+    if (id == 'estructura' || id == 'hidraulica' || id == 'modelado') {
+      return Column(children: [
+        field(first, 'Largo en metros'),
+        field(second, 'Ancho en metros'),
+        field(third, 'Altura o espesor en metros'),
+        actionButton('CALCULAR VOLUMEN', calculateVolume),
+        resultView(),
+        saveCalculationButton(),
+        const InfoPanel(
+          text: 'Cálculo geométrico preliminar. No sustituye un diseño '
+              'estructural, estudio de suelos ni validación profesional.',
+        ),
+      ]);
+    }
+
+    if (id == 'calculadora') {
+      return Column(children: [
+        field(first, 'Primer número'),
+        DropdownButtonFormField<String>(
+          value: operation,
+          decoration: const InputDecoration(
+            labelText: 'Operación',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(value: '+', child: Text('Suma')),
+            DropdownMenuItem(value: '-', child: Text('Resta')),
+            DropdownMenuItem(value: '*', child: Text('Multiplicación')),
+            DropdownMenuItem(value: '/', child: Text('División')),
+          ],
+          onChanged: (value) {
+            if (value != null) setState(() => operation = value);
+          },
+        ),
+        const SizedBox(height: 12),
+        field(second, 'Segundo número'),
+        actionButton('CALCULAR', calculateBasic),
+        resultView(),
+        saveCalculationButton(),
+      ]);
+    }
+
+    if (id == 'unidades' || id == 'conversor') {
+      return Column(children: [
+        DropdownButtonFormField<String>(
+          value: conversion,
+          decoration: const InputDecoration(
+            labelText: 'Tipo de conversión',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(
+                value: 'Metros a centímetros',
+                child: Text('Metros a centímetros')),
+            DropdownMenuItem(
+                value: 'Centímetros a metros',
+                child: Text('Centímetros a metros')),
+            DropdownMenuItem(
+                value: 'Metros a milímetros',
+                child: Text('Metros a milímetros')),
+            DropdownMenuItem(
+                value: 'Milímetros a metros',
+                child: Text('Milímetros a metros')),
+            DropdownMenuItem(
+                value: 'Pulgadas a centímetros',
+                child: Text('Pulgadas a centímetros')),
+            DropdownMenuItem(
+                value: 'Centímetros a pulgadas',
+                child: Text('Centímetros a pulgadas')),
+          ],
+          onChanged: (value) {
+            if (value != null) setState(() => conversion = value);
+          },
+        ),
+        const SizedBox(height: 12),
+        field(first, 'Valor'),
+        actionButton('CONVERTIR', convertUnits),
+        resultView(),
+        saveCalculationButton(),
+      ]);
+    }
+
+    if (id.startsWith('ia_')) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const InfoPanel(
+            text: 'Asistente GACS. Para recibir respuestas automáticas '
+                'se necesita conectar un servicio de IA mediante un '
+                'backend seguro.',
+          ),
+          field(notes, 'Escribe tu consulta técnica', lines: 5),
+          actionButton('PREPARAR CONSULTA', () {
+            if (notes.text.trim().isEmpty) {
+              showResult('Escribe una consulta primero.');
+            } else {
+              showResult(
+                'Consulta preparada. Todavía no existe conexión con '
+                'un motor de IA.',
+              );
+            }
+          }),
+          resultView(),
+        ],
+      );
+    }
+
+    if (id == 'cad2d' || id == 'cad3d') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Icon(Icons.construction,
+              color: GacsColors.gold, size: 48),
+          const SizedBox(height: 12),
+          const InfoPanel(
+            text: 'Acceso CAD incorporado al panel GACS. Esta pantalla '
+                'es provisional: todavía no está conectado el motor '
+                'CAD 2D/3D original.',
+          ),
+          field(name, 'Nombre del proyecto CAD'),
+          field(notes, 'Descripción del dibujo o modelo', lines: 4),
+          actionButton('GUARDAR PROYECTO CAD', register),
+          resultView(),
+          recordsView(),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'ESPACIO DE TRABAJO',
+          style: TextStyle(
+            color: GacsColors.gold,
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 18),
+        field(name, 'Nombre del proyecto o registro'),
+        field(notes, 'Datos, observaciones y especificaciones', lines: 5),
+        actionButton('REGISTRAR INFORMACIÓN', register),
+        resultView(),
+        recordsView(),
+      ],
+    );
+  }
+
+  Widget recordsView() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 22),
+        const Text(
+          'REGISTROS GUARDADOS EN EL DISPOSITIVO',
+          style: TextStyle(
+            color: GacsColors.gold,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 10),
+        FutureBuilder<List<GacsRecord>>(
+          future: recordsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(
+                    color: GacsColors.gold),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return const Text(
+                'Error consultando los registros.',
+                style: TextStyle(color: GacsColors.red),
+              );
+            }
+
+            final records = snapshot.data ?? [];
+
+            if (records.isEmpty) {
+              return const Text(
+                'Todavía no hay registros guardados.',
+                style: TextStyle(color: GacsColors.silver),
+              );
+            }
+
+            return Column(
+              children: records.map((record) => Card(
+                color: GacsColors.dark,
+                child: ListTile(
+                  leading: const Icon(Icons.description,
+                      color: GacsColors.gold),
+                  title: Text(record.name),
+                  subtitle: Text(
+                    '${record.details}\n'
+                    '${record.createdAt.toLocal()}',
+                  ),
+                  isThreeLine: true,
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline,
+                        color: GacsColors.red),
+                    onPressed: () => deleteRecord(record.id),
+                  ),
+                ),
+              )).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget saveCalculationButton() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: OutlinedButton.icon(
+        onPressed: () {
+          if (result.isEmpty) {
+            showResult('Primero realiza un cálculo.');
+            return;
+          }
+          name.text = '${widget.tool.name} - ${DateTime.now()}';
+          notes.text = result;
+          register();
+        },
+        icon: const Icon(Icons.save),
+        label: const Text('GUARDAR RESULTADO'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: GacsColors.gold,
+        ),
+      ),
+    );
+  }
+
+  Widget field(
+    TextEditingController controller,
+    String label, {
+    int lines = 1,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: TextField(
+        controller: controller,
+        maxLines: lines,
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: const TextStyle(color: GacsColors.gold),
+          filled: true,
+          fillColor: GacsColors.dark,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget actionButton(String label, VoidCallback action) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: action,
+        icon: const Icon(Icons.check_circle_outline),
+        label: Text(label),
+        style: FilledButton.styleFrom(
+          backgroundColor: GacsColors.gold,
+          foregroundColor: Colors.black,
+          padding: const EdgeInsets.all(16),
+        ),
+      ),
+    );
+  }
+
+  Widget resultView() {
+    if (result.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: GacsColors.dark,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: GacsColors.gold),
+      ),
+      child: SelectableText(
+        result,
+        style: const TextStyle(
+          color: GacsColors.gold,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// PANEL INFORMATIVO
+// ============================================================
+
+class InfoPanel extends StatelessWidget {
+  final String text;
+
+  const InfoPanel({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: GacsColors.dark,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: GacsColors.silver,
+          height: 1.5,
+        ),
+      ),
+    );
+  }
+}
